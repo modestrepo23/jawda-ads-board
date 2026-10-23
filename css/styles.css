@@ -419,3 +419,10 @@ td.mx-rowtotal span { color: var(--ash); }
 .mx-axis button.on { background: var(--crater); color: var(--desert); }
 .mx-personas-row { display: flex; flex-wrap: wrap; gap: 3px; margin: 2px 0 1px; }
 .chip.persona { background: #FBF4F0; color: var(--umber); border: 1px solid rgba(138, 51, 36, 0.25); cursor: help; font-size: 10.5px; padding: 1px 6px; }
+.chip.persona { cursor: pointer; border-radius: 999px; }
+.chip.persona:hover, .chip.persona:focus-visible { background: var(--umber); color: var(--desert); border-color: var(--umber); }
+.mx-tip { position: fixed; z-index: 30; width: 300px; max-width: calc(100vw - 24px); background: var(--crater); color: var(--cream-ink); border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow); font-size: 12px; line-height: 1.4; pointer-events: auto; }
+.mx-tip b { display: block; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 15px; margin-bottom: 6px; }
+.mx-tip dl { margin: 0; display: grid; grid-template-columns: 72px 1fr; gap: 3px 8px; }
+.mx-tip dt { color: var(--cream-soft); }
+.mx-tip dd { margin: 0; }

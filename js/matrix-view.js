@@ -93,7 +93,7 @@ window.JawdaMatrixView = (function () {
         html += '<tr class="mx-fam"><td colspan="' + (cols().length + 2) + '">' + esc(a.family) + '</td></tr>';
       }
       html += '<tr data-angle="' + a.code + '"><th class="mx-a"><div class="mx-a-in"><span class="mx-code">' + a.code + '</span><div class="mx-a-body"><span class="mx-name">' + esc(a.angle) + '</span>' +
-        '<span class="mx-personas-row">' + a.personas.map(function (pc) { const per = M.personas.find(function (x) { return x.code === pc; }); return '<span class="chip persona" title="' + esc(per ? per.name + '. ' + per.motivator + '. Barrier: ' + per.barrier + '. Hooks: ' + per.hooks : pc) + '">' + esc(per ? colShortName(per) : pc) + '</span>'; }).join('') + '</span>' +
+        '<span class="mx-personas-row">' + a.personas.map(function (pc) { const per = M.personas.find(function (x) { return x.code === pc; }); return '<button type="button" class="chip persona" data-persona="' + esc(pc) + '" aria-label="' + esc(per ? per.name : pc) + '">' + esc(per ? colShortName(per) : pc) + '</button>'; }).join('') + '</span>' +
         '<span class="mx-meta" title="' + esc(a.motivator + '. ' + a.formats) + '">' + esc(a.motivator) + '</span>' +
         '<span class="mx-links"><button type="button" class="mx-more" data-more="' + a.code + '">Details</button></span></div></div></th>';
       cols().forEach(function (p) {
@@ -131,6 +131,7 @@ window.JawdaMatrixView = (function () {
     });
     root.querySelectorAll('.mx-edit').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); openCellPop(b.dataset.editA, b.dataset.editP, b); }; });
     root.querySelectorAll('[data-more]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); openAnglePop(b.dataset.more, b); }; });
+    bindPersonaTips(root);
     document.addEventListener('click', closePopOnOutside);
   }
   function closePopOnOutside(e) {
@@ -205,6 +206,32 @@ window.JawdaMatrixView = (function () {
     pop.querySelector('#mxPopClose').onclick = function () { pop.hidden = true; pop.classList.remove('wide'); };
   }
 
+  // Persona chips: a hover (or tap, on touch) card with who she is and what lands.
+  function bindPersonaTips(root) {
+    let tip = root.querySelector('#mxTip');
+    if (!tip) { tip = document.createElement('div'); tip.id = 'mxTip'; tip.className = 'mx-tip'; tip.hidden = true; root.appendChild(tip); }
+    let hideT = null;
+    const show = function (chip) {
+      const per = M.personas.find(function (x) { return x.code === chip.dataset.persona; }); if (!per) return;
+      const esc = ctx.esc;
+      tip.innerHTML = '<b>' + esc(per.name) + '</b><dl><dt>Wants</dt><dd>' + esc(per.motivator) + '</dd><dt>Barrier</dt><dd>' + esc(per.barrier) + '</dd><dt>What lands</dt><dd>' + esc(per.hooks) + '</dd></dl>';
+      clearTimeout(hideT); tip.hidden = false;
+      const r = chip.getBoundingClientRect(); const w = tip.offsetWidth; const h = tip.offsetHeight;
+      let left = Math.min(r.left, window.innerWidth - w - 12); if (left < 12) left = 12;
+      let top = r.bottom + 6; if (top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 6);
+      tip.style.left = left + 'px'; tip.style.top = top + 'px';
+    };
+    const hide = function () { hideT = setTimeout(function () { tip.hidden = true; }, 120); };
+    root.querySelectorAll('.chip.persona').forEach(function (chip) {
+      chip.onmouseenter = function () { show(chip); };
+      chip.onmouseleave = hide;
+      chip.onfocus = function () { show(chip); };
+      chip.onblur = hide;
+      chip.onclick = function (e) { e.stopPropagation(); if (tip.hidden) show(chip); else tip.hidden = true; };
+    });
+    tip.onmouseenter = function () { clearTimeout(hideT); };
+    tip.onmouseleave = hide;
+  }
   function openFormats() {
     const esc = ctx.esc; const pop = ctx.root.querySelector('#mxPop');
     pop.innerHTML = '<div class="mx-pop-h"><b>Format key</b><span>what each column means</span><button type="button" class="btn quiet small" id="mxPopClose">Close</button></div>' +
