@@ -192,9 +192,9 @@ window.JawdaMatrix = {
   {
    "code": "B2",
    "family": "Product / feature",
-   "angle": "New mechanism: it's the weave/GSM, not the cut",
-   "motivator": "Curiosity",
-   "barrier": "Thinks all cotton is the same",
+   "angle": "It's the fabric weight, not the cut: why cheap abayas go sheer",
+   "motivator": "A new explanation for an old frustration",
+   "barrier": "Thinks the fix is a darker colour, a looser cut or a slip",
    "personas": [
     "P4",
     "P9"
@@ -205,7 +205,7 @@ window.JawdaMatrix = {
    "exampleUrl": "https://motionapp.com/library/formats/",
    "exampleLabel": "Motion format library: Feature Benefit Pointout",
    "source": "Motion",
-   "hook": "'Why our cotton doesn't go sheer: the weave.'",
+   "hook": "'Your abaya isn't see-through because of the cut. It's the fabric weight. Here's the difference.'",
    "formats_codes": [
     "F3",
     "F11"
