@@ -31,6 +31,12 @@ No build step, no framework. Open `index.html` and it works.
 - Stages, team members and dropdown options are all editable in Settings.
 - Shoots panel (top bar): log the next shoot's date, source of content, what is being shot and a
   link. Shared with the team, and the next one shows in the top bar.
+- Matrix (top bar): the creative matrix, 53 angles down the side and 10 personas across the top.
+  Click a cell once to plan it, twice to mark it done, three times to clear it. The pencil on a cell
+  attaches ticket IDs and a note; ticket chips open the ticket on the board. Every angle has an
+  Example link (a live ad or reference) and a Details popover with motivator, barrier, formats and
+  production method. Dots mark the pairings the research suggested. Ticks are shared with the team.
+  The angle and persona definitions live in `js/matrix.js`; edit that file to add or reword angles.
 
 ## Pipeline
 
@@ -119,6 +125,8 @@ js/config.js        storage configuration
 js/data.js          data model, sheet formulas, CSV import and export
 js/storage.js       localStorage and Supabase adapters
 js/app.js           board, ticket drawer, settings
+js/matrix.js        creative matrix definitions: angle families, angles, personas
+js/matrix-view.js   the matrix grid, cell popover and persona key
 supabase/schema.sql shared storage tables and policies
 supabase/slack-notifications.sql  optional Slack alerts, runs inside Supabase
 ```

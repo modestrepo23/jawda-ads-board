@@ -233,6 +233,7 @@
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   }
   function openFromHash() {
+    if (location.hash === '#matrix') { showView('matrix'); return; }
     const m = location.hash.match(/^#(\d+)$/);
     if (m && cardById(m[1])) openCard(m[1]);
     else if (m) toast('No ticket #' + m[1] + ' on this board');
@@ -724,9 +725,31 @@
     } catch (e) { alert('Upload failed. ' + e.message); }
   }
 
+  /* ---------- matrix view ---------- */
+  // The creative matrix (angles x personas) lives in js/matrix-view.js and reads
+  // from board settings, so ticks are shared with the team like shoots are.
+  let view = 'board';
+  function showView(v) {
+    view = v;
+    const isMatrix = v === 'matrix';
+    $('board').hidden = isMatrix; $('filters').hidden = isMatrix; $('matrix').hidden = !isMatrix;
+    $('matrixBtn').classList.toggle('on', isMatrix);
+    $('search').disabled = isMatrix;
+    if (isMatrix) { closeDrawer(); if (location.hash !== '#matrix') history.replaceState(null, '', '#matrix'); renderMatrix(); }
+    else if (location.hash === '#matrix') history.replaceState(null, '', location.pathname + location.search);
+  }
+  function renderMatrix() {
+    if (view !== 'matrix' || !window.JawdaMatrixView) return;
+    window.JawdaMatrixView.render({
+      root: $('matrix'), state: state, me: me, esc: esc, toast: toast, openCard: function (id) { showView('board'); openCard(id); },
+      save: function () { return saveSettings(); }, cardById: cardById, buildName: D.buildName
+    });
+  }
+
   /* ---------- events ---------- */
   function bindGlobal() {
     $('newBtn').onclick = function () { createCard('backlog'); };
+    $('matrixBtn').onclick = function () { showView(view === 'matrix' ? 'board' : 'matrix'); };
     $('settingsBtn').onclick = openSettings;
     $('shootsBtn').onclick = openShoots;
     $('metaBtn').onclick = openMetaData;
@@ -802,6 +825,8 @@
     if (data && data.settings) state.settings = Object.assign(D.defaultSettings(), data.settings);
     if (!state.settings.collapsed) state.settings.collapsed = {};
     if (!Array.isArray(state.settings.shoots)) state.settings.shoots = [];
+    if (!state.settings.matrix || typeof state.settings.matrix !== 'object') state.settings.matrix = { cells: {} };
+    if (!state.settings.matrix.cells) state.settings.matrix.cells = {};
     $('boardName').value = state.settings.boardName || 'Board';
   }
   function boot() {
@@ -816,6 +841,7 @@
           const editing = document.activeElement && $('drawer').contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
           applyLoaded(fresh); renderBoard();
           if (openId && !editing) renderDrawer();
+          if (view === 'matrix' && !(document.activeElement && $('matrix').contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) renderMatrix();
         });
       });
     }).catch(function (e) {
