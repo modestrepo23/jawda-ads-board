@@ -1,4 +1,4 @@
-/* Creative matrix definitions: angle families, angles, personas.
+/* Creative matrix definitions: angle families, angles, personas, formats.
    Ticks live in board settings (settings.matrix) so the whole team shares them. */
 window.JawdaMatrix = {
  "families": [
@@ -29,7 +29,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://eastessence.com/pages/coverage-guide",
    "exampleLabel": "EastEssence coverage guide (content, no ad exists yet)",
    "source": "EastEssence; Motion Demo format (8.1% hit rate)",
-   "hook": "'Every abaya goes under this light before it leaves the factory.'"
+   "hook": "'Every abaya goes under this light before it leaves the factory.'",
+   "formats_codes": [
+    "F9",
+    "F3"
+   ]
   },
   {
    "code": "A2",
@@ -47,7 +51,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&search_type=page&view_all_page_id=1500975136783291",
    "exampleLabel": "Voile Chic: 're-pins her hijab 4 times before 10am'",
    "source": "Voile Chic ad library",
-   "hook": "'One piece. Nothing underneath. Still covered.'"
+   "hook": "'One piece. Nothing underneath. Still covered.'",
+   "formats_codes": [
+    "F8",
+    "F2"
+   ]
   },
   {
    "code": "A3",
@@ -65,7 +73,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://adlibrary.com/posts/ad-angles-guide",
    "exampleLabel": "adlibrary.com: warning-signs angle",
    "source": "adlibrary.com angles guide",
-   "hook": "'Modest from the first sketch, not adapted after.'"
+   "hook": "'Modest from the first sketch, not adapted after.'",
+   "formats_codes": [
+    "F1",
+    "F4"
+   ]
   },
   {
    "code": "A4",
@@ -83,7 +95,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?id=1114429997647531",
    "exampleLabel": "Jawda founder letter ad",
    "source": "Jawda ad library",
-   "hook": "Already live as long copy; add the table and comment-reply versions"
+   "hook": "Already live as long copy; add the table and comment-reply versions",
+   "formats_codes": [
+    "F3",
+    "F10"
+   ]
   },
   {
    "code": "A5",
@@ -101,7 +117,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?id=1093692573646340",
    "exampleLabel": "Jawda: 'Cheap fabric gives up in the wash'",
    "source": "Jawda ad library; Quince durability chips",
-   "hook": "Film one abaya through 30 washes; post the count"
+   "hook": "Film one abaya through 30 washes; post the count",
+   "formats_codes": [
+    "F3",
+    "F9"
+   ]
   },
   {
    "code": "A6",
@@ -119,7 +139,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://adlibrary.com/posts/best-fashion-ads-2026",
    "exampleLabel": "adlibrary.com fashion teardowns (Cuts: 'doesn't quit at 5pm')",
    "source": "adlibrary.com",
-   "hook": "Your scripted skits underperform (£44.81 CPA); keep it visual"
+   "hook": "Your scripted skits underperform (£44.81 CPA); keep it visual",
+   "formats_codes": [
+    "F12"
+   ]
   },
   {
    "code": "A7",
@@ -137,7 +160,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://taylorsicard.com/the-handoff/quince-price-chip-anchor-2026-08",
    "exampleLabel": "Quince price-chip teardown",
    "source": "Taylor Sicard teardown",
-   "hook": "'£20 x 4 a year, or £45 x 3 years.'"
+   "hook": "'£20 x 4 a year, or £45 x 3 years.'",
+   "formats_codes": [
+    "F3",
+    "F11"
+   ]
   },
   {
    "code": "B1",
@@ -155,7 +182,12 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?id=1080981241239808",
    "exampleLabel": "Jawda: 'Most abayas are polyester. This one isn't.'",
    "source": "Jawda ad library",
-   "hook": "Add ASMR cut (Motion fashion top-5 format)"
+   "hook": "Add ASMR cut (Motion fashion top-5 format)",
+   "formats_codes": [
+    "F1",
+    "F7",
+    "F10"
+   ]
   },
   {
    "code": "B2",
@@ -173,7 +205,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://motionapp.com/library/formats/",
    "exampleLabel": "Motion format library: Feature Benefit Pointout",
    "source": "Motion",
-   "hook": "'Why our cotton doesn't go sheer: the weave.'"
+   "hook": "'Why our cotton doesn't go sheer: the weave.'",
+   "formats_codes": [
+    "F3",
+    "F11"
+   ]
   },
   {
    "code": "B3",
@@ -191,7 +227,12 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&search_type=page&view_all_page_id=1460665554164255",
    "exampleLabel": "POPFLEX: '5 inseams, 9 sizes'",
    "source": "POPFLEX ad library; Dara Denney grid format",
-   "hook": "'Same abaya. Five of us. Find yours.'"
+   "hook": "'Same abaya. Five of us. Find yours.'",
+   "formats_codes": [
+    "F4",
+    "F8",
+    "F5"
+   ]
   },
   {
    "code": "B4",
@@ -210,7 +251,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://billo.app/blog/ugc-for-fashion-brands/",
    "exampleLabel": "Billo: styling challenge UGC",
    "source": "Billo",
-   "hook": "Office / Jummah / dinner from one two-piece"
+   "hook": "Office / Jummah / dinner from one two-piece",
+   "formats_codes": [
+    "F4",
+    "F7"
+   ]
   },
   {
    "code": "B5",
@@ -228,7 +273,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?id=2120557655210901",
    "exampleLabel": "Jawda: Side Button Dress nursing access",
    "source": "Jawda ad library; Lounge nursing bras",
-   "hook": "Show the button being used, not described"
+   "hook": "Show the button being used, not described",
+   "formats_codes": [
+    "F9",
+    "F3"
+   ]
   },
   {
    "code": "B6",
@@ -246,7 +295,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?id=958305996796036",
    "exampleLabel": "Jawda: Collar Top 'cut past the hip'",
    "source": "Jawda ad library",
-   "hook": "Put the length in cm on the image"
+   "hook": "Put the length in cm on the image",
+   "formats_codes": [
+    "F3",
+    "F4"
+   ]
   },
   {
    "code": "B7",
@@ -264,7 +317,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&search_type=page&view_all_page_id=370956689768894",
    "exampleLabel": "Nobody's Child: 'Not quite coat weather. Very much jacket weather.'",
    "source": "Nobody's Child ad library",
-   "hook": "Jawda's 'jumper weather, abaya edition' is this angle"
+   "hook": "Jawda's 'jumper weather, abaya edition' is this angle",
+   "formats_codes": [
+    "F1",
+    "F12"
+   ]
   },
   {
    "code": "C1",
@@ -282,7 +339,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?id=1653466926444489",
    "exampleLabel": "Jawda: Naima S. quote",
    "source": "Jawda ad library; Nobody's Child 5-star static",
-   "hook": "Keep quotes verbatim (ASA rule on file)"
+   "hook": "Keep quotes verbatim (ASA rule on file)",
+   "formats_codes": [
+    "F3",
+    "F4"
+   ]
   },
   {
    "code": "C2",
@@ -300,7 +361,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?id=1424909569614032",
    "exampleLabel": "Jawda: 'the two-piece that keeps selling out'",
    "source": "Jawda ad library; Damson Madder 'viral raincoat is back'",
-   "hook": "Describe what customers did, not a label"
+   "hook": "Describe what customers did, not a label",
+   "formats_codes": [
+    "F1"
+   ]
   },
   {
    "code": "C3",
@@ -318,7 +382,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://motionapp.com/library/talk/12-winning-ad-formats-for-tiktok-and-meta-budget-friendly/",
    "exampleLabel": "Savannah Sanchez: text exchange, sticky note formats",
    "source": "Motion / Savannah Sanchez",
-   "hook": "Motion fashion spend-use #4 = text message"
+   "hook": "Motion fashion spend-use #4 = text message",
+   "formats_codes": [
+    "F2"
+   ]
   },
   {
    "code": "C4",
@@ -336,7 +403,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.foreplay.co/adlibrary/formats",
    "exampleLabel": "Foreplay: Media & Press format",
    "source": "Foreplay",
-   "hook": "Diary Room shout-out ad hit £30 CPA; repeat the pattern"
+   "hook": "Diary Room shout-out ad hit £30 CPA; repeat the pattern",
+   "formats_codes": [
+    "F3"
+   ]
   },
   {
    "code": "C5",
@@ -354,7 +424,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://pickscribe.com/v/_ZHS6tW3f_Q",
    "exampleLabel": "Dara Denney: 10 formats (negative marketing #8)",
    "source": "Dara Denney",
-   "hook": "Open with a real critical comment, answer it"
+   "hook": "Open with a real critical comment, answer it",
+   "formats_codes": [
+    "F3",
+    "F8"
+   ]
   },
   {
    "code": "C6",
@@ -372,7 +446,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://motionapp.com/library/talk/the-best-performing-24-ad-hooks-for-meta-in-2025/",
    "exampleLabel": "Savannah Sanchez: 24 hooks (#21)",
    "source": "Motion / Savannah Sanchez",
-   "hook": "'Every time I wear this someone asks where it's from'"
+   "hook": "'Every time I wear this someone asks where it's from'",
+   "formats_codes": [
+    "F8",
+    "F12"
+   ]
   },
   {
    "code": "D1",
@@ -390,7 +468,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?id=1992689228160748",
    "exampleLabel": "Jawda: 'Modest, not muted'",
    "source": "Jawda ad library",
-   "hook": "Keep"
+   "hook": "Keep",
+   "formats_codes": [
+    "F1",
+    "F7"
+   ]
   },
   {
    "code": "D2",
@@ -408,7 +490,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&search_type=page&view_all_page_id=482513161932988",
    "exampleLabel": "Lounge: 'nursing bras', 'tall girls' leggings",
    "source": "Lounge ad library",
-   "hook": "'For the 12-hour shift' / 'For the school run'"
+   "hook": "'For the 12-hour shift' / 'For the school run'",
+   "formats_codes": [
+    "F1",
+    "F12"
+   ]
   },
   {
    "code": "D3",
@@ -426,7 +512,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://practicalecommerce.com/emotion-led-ads-cut-costs-30",
    "exampleLabel": "Levinger: emotion-led ads cut CAC 30%",
    "source": "Practical Ecommerce",
-   "hook": "Copy exists in founder letter; needs its own creative"
+   "hook": "Copy exists in founder letter; needs its own creative",
+   "formats_codes": [
+    "F8",
+    "F3"
+   ]
   },
   {
    "code": "D4",
@@ -443,7 +533,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://motionapp.com/library/everlane",
    "exampleLabel": "Everlane on Motion (capsule wardrobe)",
    "source": "Motion library",
-   "hook": "'Building a modest wardrobe? Start with these four.'"
+   "hook": "'Building a modest wardrobe? Start with these four.'",
+   "formats_codes": [
+    "F4",
+    "F8"
+   ]
   },
   {
    "code": "D5",
@@ -461,7 +555,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?id=976461244798521",
    "exampleLabel": "Jawda: Meet Forhad",
    "source": "Jawda ad library",
-   "hook": "Use as credential, not label"
+   "hook": "Use as credential, not label",
+   "formats_codes": [
+    "F10"
+   ]
   },
   {
    "code": "D6",
@@ -478,7 +575,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&search_type=page&view_all_page_id=245755372102045",
    "exampleLabel": "Sezane: 'made to last, savoir-faire' statics",
    "source": "Sezane ad library; Hush",
-   "hook": "Never say abaya in the headline for this persona"
+   "hook": "Never say abaya in the headline for this persona",
+   "formats_codes": [
+    "F1"
+   ]
   },
   {
    "code": "D7",
@@ -496,7 +596,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.particl.com/company/niswa-fashion",
    "exampleLabel": "Niswa Fashion: Mommy & Me",
    "source": "Particl",
-   "hook": "Needs a kids' line or hijab; park until product exists"
+   "hook": "Needs a kids' line or hijab; park until product exists",
+   "formats_codes": [
+    "F1",
+    "F7"
+   ]
   },
   {
    "code": "E1",
@@ -514,7 +618,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&search_type=page&view_all_page_id=2240844056196530",
    "exampleLabel": "Quince: 'Their best sale price is still more than ours'",
    "source": "Quince ad library (14,000 ads)",
-   "hook": "Must be a true like-for-like comparison (ASA)"
+   "hook": "Must be a true like-for-like comparison (ASA)",
+   "formats_codes": [
+    "F3"
+   ]
   },
   {
    "code": "E2",
@@ -532,7 +639,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.opensend.com/post/quince-marketing-strategy",
    "exampleLabel": "Quince 'Beyond Compare' breakdown",
    "source": "Opensend",
-   "hook": "Copy is live (natural fibres explainer); add the visual"
+   "hook": "Copy is live (natural fibres explainer); add the visual",
+   "formats_codes": [
+    "F3",
+    "F11"
+   ]
   },
   {
    "code": "E3",
@@ -550,7 +661,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?id=949415221440612",
    "exampleLabel": "Jawda: 'Our factory. Our standards.'",
    "source": "Jawda ad library",
-   "hook": "Keep"
+   "hook": "Keep",
+   "formats_codes": [
+    "F1"
+   ]
   },
   {
    "code": "E4",
@@ -568,7 +682,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.opensend.com/post/quince-marketing-strategy",
    "exampleLabel": "Quince 365-day returns",
    "source": "Opensend",
-   "hook": "Needs the UK returns decision first"
+   "hook": "Needs the UK returns decision first",
+   "formats_codes": [
+    "F3",
+    "F4"
+   ]
   },
   {
    "code": "E5",
@@ -586,7 +704,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&search_type=page&view_all_page_id=482513161932988",
    "exampleLabel": "Lounge: 3 for / 5 for bundles",
    "source": "Lounge ad library",
-   "hook": "Capsule GIF was this; try carousel"
+   "hook": "Capsule GIF was this; try carousel",
+   "formats_codes": [
+    "F4",
+    "F5"
+   ]
   },
   {
    "code": "E6",
@@ -603,7 +725,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&search_type=page&view_all_page_id=137374336277048",
    "exampleLabel": "Cider: 15% off for new users",
    "source": "Cider ad library",
-   "hook": "£51 CPA so far; reframe as risk reversal, not discount"
+   "hook": "£51 CPA so far; reframe as risk reversal, not discount",
+   "formats_codes": [
+    "F1"
+   ]
   },
   {
    "code": "F1",
@@ -621,7 +746,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?id=1606091847935859",
    "exampleLabel": "Jawda: Meet Shimu and Lovely",
    "source": "Jawda ad library",
-   "hook": "Cut 9:16 hooks from each long video"
+   "hook": "Cut 9:16 hooks from each long video",
+   "formats_codes": [
+    "F10"
+   ]
   },
   {
    "code": "F2",
@@ -639,7 +767,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://motionapp.com/library/talk/motion-s-2026-creative-trends-full-event/",
    "exampleLabel": "Motion 2026 trends: 'effort signal'",
    "source": "Motion",
-   "hook": "Ashley Rutstein: show the human hand"
+   "hook": "Ashley Rutstein: show the human hand",
+   "formats_codes": [
+    "F10"
+   ]
   },
   {
    "code": "F3",
@@ -657,7 +788,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&search_type=page&view_all_page_id=1460665554164255",
    "exampleLabel": "POPFLEX: 'I've seen your comments... here's the hoodie'",
    "source": "POPFLEX ad library",
-   "hook": "Show the DM/comment, then the sample, then the piece"
+   "hook": "Show the DM/comment, then the sample, then the piece",
+   "formats_codes": [
+    "F10"
+   ]
   },
   {
    "code": "F4",
@@ -674,7 +808,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?id=1607051424232175",
    "exampleLabel": "Jawda: 'You found us. Tell a friend.'",
    "source": "Jawda ad library; brand book",
-   "hook": "Use real Collective group-chat screenshots (with permission)"
+   "hook": "Use real Collective group-chat screenshots (with permission)",
+   "formats_codes": [
+    "F1",
+    "F12"
+   ]
   },
   {
    "code": "F5",
@@ -692,7 +830,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://pickscribe.com/v/_ZHS6tW3f_Q",
    "exampleLabel": "Dara Denney: founder lo-fi + comment bubble (#3)",
    "source": "Dara Denney",
-   "hook": "Founder origin stories under-index in fashion; objection lo-fi doesn't"
+   "hook": "Founder origin stories under-index in fashion; objection lo-fi doesn't",
+   "formats_codes": [
+    "F10"
+   ]
   },
   {
    "code": "G1",
@@ -711,7 +852,12 @@ window.JawdaMatrix = {
    "exampleUrl": "https://ads.tiktok.com/business/en/inspiration/fzahabaya-tiktok-success-stories",
    "exampleLabel": "Fzahabaya Ramadan/Eid case study",
    "source": "TikTok for Business",
-   "hook": "Your best theme (£23 CPA); start 3-4 weeks before CPMs rise"
+   "hook": "Your best theme (£23 CPA); start 3-4 weeks before CPMs rise",
+   "formats_codes": [
+    "F1",
+    "F4",
+    "F7"
+   ]
   },
   {
    "code": "G2",
@@ -728,7 +874,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&search_type=page&view_all_page_id=370956689768894",
    "exampleLabel": "Nobody's Child: Partywear Edit",
    "source": "Nobody's Child ad library",
-   "hook": "'Best-dressed guest, still covered'"
+   "hook": "'Best-dressed guest, still covered'",
+   "formats_codes": [
+    "F4",
+    "F8"
+   ]
   },
   {
    "code": "G3",
@@ -746,7 +896,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.modash.io/content-library/brands/veiled-examples",
    "exampleLabel": "Veiled: 'vacay ready' creator content",
    "source": "Modash",
-   "hook": "Linen cotton pieces for heat"
+   "hook": "Linen cotton pieces for heat",
+   "formats_codes": [
+    "F8"
+   ]
   },
   {
    "code": "G4",
@@ -764,7 +917,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&search_type=page&view_all_page_id=105605381254973",
    "exampleLabel": "Damson Madder: 'viral raincoat is back in stock'",
    "source": "Damson Madder ad library",
-   "hook": "Only when true at serve time"
+   "hook": "Only when true at serve time",
+   "formats_codes": [
+    "F1",
+    "F12"
+   ]
   },
   {
    "code": "G5",
@@ -781,7 +938,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&search_type=page&view_all_page_id=1460665554164255",
    "exampleLabel": "POPFLEX: gift card static",
    "source": "POPFLEX ad library",
-   "hook": "Eid and Ramadan gifting windows"
+   "hook": "Eid and Ramadan gifting windows",
+   "formats_codes": [
+    "F4",
+    "F5"
+   ]
   },
   {
    "code": "G6",
@@ -798,7 +959,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?id=1676475783848404",
    "exampleLabel": "Jawda: 'Limited Stock'",
    "source": "Jawda ad library",
-   "hook": "ASA: must be true when served"
+   "hook": "ASA: must be true when served",
+   "formats_codes": [
+    "F1"
+   ]
   },
   {
    "code": "G7",
@@ -815,7 +979,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=ALL&search_type=page&view_all_page_id=477513335786010",
    "exampleLabel": "Veiled: Members Sale",
    "source": "Veiled ad library; Nobody's Club",
-   "hook": "Pairs with Klaviyo list growth"
+   "hook": "Pairs with Klaviyo list growth",
+   "formats_codes": [
+    "F1"
+   ]
   },
   {
    "code": "H1",
@@ -833,7 +1000,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://motionapp.com/library/talk/the-best-performing-24-ad-hooks-for-meta-in-2025/",
    "exampleLabel": "Savannah Sanchez: 'the truth about...' hook (#3)",
    "source": "Motion / Savannah Sanchez",
-   "hook": "Explainer copy exists; needs a face"
+   "hook": "Explainer copy exists; needs a face",
+   "formats_codes": [
+    "F4",
+    "F11"
+   ]
   },
   {
    "code": "H2",
@@ -851,7 +1022,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://project-aeon.com/blogs/ecommerce-ad-angles",
    "exampleLabel": "Project Aeon: ecommerce ad angles",
    "source": "Project Aeon",
-   "hook": "Sheer, short sleeve, pills, static lining, no pockets"
+   "hook": "Sheer, short sleeve, pills, static lining, no pockets",
+   "formats_codes": [
+    "F4",
+    "F8"
+   ]
   },
   {
    "code": "H3",
@@ -870,7 +1045,11 @@ window.JawdaMatrix = {
    "exampleUrl": "https://motionapp.com/library/talk/23-meta-ad-ideas-you-can-start-testing-now-ft-mirella-crespi/",
    "exampleLabel": "Mirella Crespi: tutorial format",
    "source": "Motion / Mirella Crespi",
-   "hook": "One hero piece, three settings"
+   "hook": "One hero piece, three settings",
+   "formats_codes": [
+    "F8",
+    "F7"
+   ]
   },
   {
    "code": "H4",
@@ -888,7 +1067,12 @@ window.JawdaMatrix = {
    "exampleUrl": "https://www.tiktok.com/@daradenney/video/7327139232978390314",
    "exampleLabel": "Dara Denney: us vs them",
    "source": "Dara Denney",
-   "hook": "Fabric, lining, opacity, who made it, price"
+   "hook": "Fabric, lining, opacity, who made it, price",
+   "formats_codes": [
+    "F1",
+    "F3",
+    "F9"
+   ]
   },
   {
    "code": "H5",
@@ -905,7 +1089,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://motionapp.com/library/talk/15-proven-ugc-ad-hooks-that-are-working-right-now-savannah-sanchez/",
    "exampleLabel": "Savannah Sanchez: 15 UGC hooks (#5)",
    "source": "Motion / Savannah Sanchez",
-   "hook": "Works because the answer is 'the same'"
+   "hook": "Works because the answer is 'the same'",
+   "formats_codes": [
+    "F8"
+   ]
   },
   {
    "code": "H6",
@@ -922,7 +1109,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://motionapp.com/library/talk/23-meta-ad-ideas-you-can-start-testing-now-ft-mirella-crespi/",
    "exampleLabel": "Mirella Crespi: street interview",
    "source": "Motion / Mirella Crespi",
-   "hook": "Name exists in tracker, no ad produced"
+   "hook": "Name exists in tracker, no ad produced",
+   "formats_codes": [
+    "F11"
+   ]
   },
   {
    "code": "H7",
@@ -940,7 +1130,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://motionapp.com/library/research/creative-benchmarks-2026/visual-formats-by-vertical",
    "exampleLabel": "Motion: fashion format leaderboard (Podcast #1 spend-use)",
    "source": "Motion benchmarks 2026",
-   "hook": "#1001 was this; it needs hook variants"
+   "hook": "#1001 was this; it needs hook variants",
+   "formats_codes": [
+    "F11"
+   ]
   },
   {
    "code": "H8",
@@ -957,7 +1150,10 @@ window.JawdaMatrix = {
    "exampleUrl": "https://motionapp.com/library/research/creative-benchmarks-2026/top-visual-formats",
    "exampleLabel": "Motion: top visual formats (Meme)",
    "source": "Motion benchmarks 2026",
-   "hook": "Motion fashion hit-rate top-4"
+   "hook": "Motion fashion hit-rate top-4",
+   "formats_codes": [
+    "F2"
+   ]
   }
  ],
  "personas": [
@@ -1030,6 +1226,80 @@ window.JawdaMatrix = {
    "motivator": "Same motivators, different language",
    "barrier": "Payment and language friction",
    "hooks": "Advantage+ translation of overlays and voiceover, localised price"
+  }
+ ],
+ "formats": [
+  {
+   "code": "F1",
+   "name": "Headline static",
+   "desc": "One bold line over a studio or lifestyle shot, Canva",
+   "kind": "Static"
+  },
+  {
+   "code": "F2",
+   "name": "Native static",
+   "desc": "Post-it, iMessage, notes app, comments screenshot, tweet, billboard mockup",
+   "kind": "Static"
+  },
+  {
+   "code": "F3",
+   "name": "Proof static",
+   "desc": "Review card, quote on product, press logo bar, badge row, price chip, us-vs-them table",
+   "kind": "Static"
+  },
+  {
+   "code": "F4",
+   "name": "Carousel",
+   "desc": "Swipe: sizes, 1 piece 3 ways, edits, starter wardrobe, problem deck",
+   "kind": "Static"
+  },
+  {
+   "code": "F5",
+   "name": "GIF / slideshow",
+   "desc": "Stills with motion, grid swap, photo flip",
+   "kind": "Static"
+  },
+  {
+   "code": "F6",
+   "name": "DPA / catalogue",
+   "desc": "Advantage+ catalogue with overlays",
+   "kind": "Static"
+  },
+  {
+   "code": "F7",
+   "name": "Studio / editorial video",
+   "desc": "Polished product, lookbook, collection reveal, campaign film",
+   "kind": "Video"
+  },
+  {
+   "code": "F8",
+   "name": "UGC talking head",
+   "desc": "Creator to camera, try-on, GRWM, testimonial, what I packed",
+   "kind": "Video"
+  },
+  {
+   "code": "F9",
+   "name": "Demo / test video",
+   "desc": "Under the lamp, wash count, stretch, nursing access, split-screen",
+   "kind": "Video"
+  },
+  {
+   "code": "F10",
+   "name": "Founder / factory video",
+   "desc": "Founder lo-fi, comment bubble, EGC, how it's made, ASMR",
+   "kind": "Video"
+  },
+  {
+   "code": "F11",
+   "name": "Podcast / interview",
+   "desc": "Mic set-up yapper, street interview, green-screen explainer",
+   "kind": "Video"
+  },
+  {
+   "code": "F12",
+   "name": "POV / skit / lifestyle",
+   "desc": "Situational POV, skit, day-in-life, B-roll with text",
+   "kind": "Video"
   }
  ]
 };

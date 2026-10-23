@@ -354,12 +354,12 @@ table.mx { border-collapse: separate; border-spacing: 0; width: max-content; min
 table.mx th, table.mx td { border-bottom: 1px solid var(--pearl); border-right: 1px solid var(--pearl); vertical-align: top; }
 table.mx thead th { position: sticky; top: 0; z-index: 3; background: var(--crater); color: var(--cream-ink); font-weight: 500; padding: 8px 6px; text-align: center; }
 table.mx thead th.mx-corner { text-align: left; padding-left: 14px; z-index: 4; left: 0; }
-.mx-p { width: 84px; min-width: 84px; }
+.mx-p { width: 92px; min-width: 92px; }
 .mx-pcode { display: block; font-family: var(--serif); font-style: italic; font-size: 16px; }
-.mx-pname { display: block; font-size: 11px; color: var(--cream-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80px; margin: 0 auto; }
+.mx-pname { display: block; font-size: 11px; color: var(--cream-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 88px; margin: 0 auto; white-space: normal; line-height: 1.2; }
 .mx-pn { display: inline-block; margin-top: 4px; font-size: 11px; background: rgba(247, 247, 247, 0.16); border-radius: 999px; padding: 0 7px; }
 tr.mx-fam td { background: var(--pearl); color: var(--crater); font-family: var(--serif); font-style: italic; font-size: 15px; padding: 7px 14px; position: sticky; left: 0; z-index: 2; }
-th.mx-a { position: sticky; left: 0; z-index: 2; background: #fff; text-align: left; font-weight: 400; width: 320px; min-width: 320px; max-width: 320px; padding: 8px 10px 8px 14px; }
+th.mx-a { position: sticky; left: 0; z-index: 2; background: #fff; text-align: left; font-weight: 400; width: 340px; min-width: 340px; max-width: 340px; padding: 8px 10px 8px 14px; }
 .mx-a-in { display: flex; gap: 10px; align-items: flex-start; }
 .mx-code { flex: none; font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--umber); width: 28px; }
 .mx-a-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -368,7 +368,7 @@ th.mx-a { position: sticky; left: 0; z-index: 2; background: #fff; text-align: l
 .mx-links { display: flex; gap: 10px; font-size: 11px; margin-top: 2px; }
 .mx-links a { color: var(--umber); }
 .mx-more { border: 0; background: none; padding: 0; color: var(--suede); text-decoration: underline; font-size: 11px; }
-td.mx-c { width: 84px; min-width: 84px; height: 56px; text-align: center; cursor: pointer; position: relative; background: #fff; transition: background .12s; }
+td.mx-c { width: 92px; min-width: 92px; height: 56px; text-align: center; cursor: pointer; position: relative; background: #fff; transition: background .12s; }
 td.mx-c:hover { background: #FBF4F0; }
 td.mx-c.off { background: #FAF8F4; cursor: default; }
 td.mx-c.sug::before { content: ''; position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--ash); left: 7px; top: 7px; opacity: .7; }
@@ -414,3 +414,8 @@ td.mx-rowtotal span { color: var(--ash); }
   .mx-meta { display: none; }
   .mx-stats { margin-left: 0; }
 }
+.mx-axis { display: inline-flex; border: 1px solid var(--eagle); border-radius: 999px; overflow: hidden; background: #fff; }
+.mx-axis button { border: 0; background: transparent; padding: 5px 12px; font-size: 13px; color: var(--suede); }
+.mx-axis button.on { background: var(--crater); color: var(--desert); }
+.mx-personas-row { display: flex; flex-wrap: wrap; gap: 3px; margin: 2px 0 1px; }
+.chip.persona { background: #FBF4F0; color: var(--umber); border: 1px solid rgba(138, 51, 36, 0.25); cursor: help; font-size: 10.5px; padding: 1px 6px; }

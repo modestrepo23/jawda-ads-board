@@ -740,10 +740,10 @@
   }
   function renderMatrix() {
     if (view !== 'matrix' || !window.JawdaMatrixView) return;
-    window.JawdaMatrixView.render({
+    try { window.JawdaMatrixView.render({
       root: $('matrix'), state: state, me: me, esc: esc, toast: toast, openCard: function (id) { showView('board'); openCard(id); },
       save: function () { return saveSettings(); }, cardById: cardById, buildName: D.buildName
-    });
+    }); } catch (e) { console.error(e); toast('Matrix could not be drawn: ' + e.message); }
   }
 
   /* ---------- events ---------- */
