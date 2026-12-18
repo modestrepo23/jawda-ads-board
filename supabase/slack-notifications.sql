@@ -13,7 +13,12 @@
 --      choose the channel. Copy the URL (starts https://hooks.slack.com/services/).
 --   2. Paste that URL and your board's address into the two values just below.
 --   3. Run this whole file in Supabase, SQL editor. Run it again any time to
---      change the URL or the board address.
+--      change the URL or the board address. Running it with the placeholder still
+--      in place keeps the webhook already saved, so it is safe to re-run as it is
+--      to pick up changes to the messages.
+--
+-- Tickets on the TikTok board are announced with "TikTok" in front and link to the
+-- TikTok tab, so they are not mistaken for the Meta ticket with the same number.
 
 create extension if not exists pg_net;
 
@@ -30,7 +35,9 @@ insert into private.slack_config (id, webhook_url, board_url) values (
   'PASTE_SLACK_WEBHOOK_URL_HERE',
   'https://modestrepo23.github.io/jawda-ads-board/'
 )
-on conflict (id) do update set webhook_url = excluded.webhook_url, board_url = excluded.board_url;
+on conflict (id) do update set
+  webhook_url = case when excluded.webhook_url like 'PASTE_%' then private.slack_config.webhook_url else excluded.webhook_url end,
+  board_url = excluded.board_url;
 
 -- Slack reads &, < and > as markup.
 create or replace function private.slack_escape(t text) returns text
@@ -75,7 +82,12 @@ declare
   steps text := '';
   step_labels jsonb := '{"brief":"Brief written","creative":"Creative delivered","copy":"Copy written","links":"Links and Canva checked","approved":"Approved"}'::jsonb;
   link text;
+  board_key text;
+  tag text := '';
 begin
+  board_key := case when tg_op = 'DELETE' then old.board else new.board end;
+  if board_key like 'tiktok%' then tag := 'TikTok '; end if;
+
   select * into cfg from private.slack_config where id = 1;
   if cfg.webhook_url is null or cfg.webhook_url like 'PASTE_%' then
     return coalesce(new, old);
@@ -83,7 +95,8 @@ begin
 
   if tg_op = 'DELETE' then
     d := old.data;
-    headline := 'Ticket deleted: ' || private.slack_escape(private.ticket_name(d));
+    headline := tag || 'ticket deleted: ' || private.slack_escape(private.ticket_name(d));
+    if tag = '' then headline := 'Ticket deleted: ' || private.slack_escape(private.ticket_name(d)); end if;
   else
     d := new.data;
     o := case when tg_op = 'UPDATE' then old.data else null end;
@@ -95,12 +108,12 @@ begin
                  where a->>'text' = 'Imported from sheet') then
         return new;
       end if;
-      headline := 'New ticket: ' || private.slack_escape(private.ticket_name(d));
+      headline := case when tag = '' then 'New ticket: ' else tag || 'ticket: ' end || private.slack_escape(private.ticket_name(d));
       detail := 'Stage: ' || private.slack_escape(private.stage_label(new.board, d->>'status'))
              || coalesce(', owner ' || private.slack_escape(who), ', unassigned');
 
     elsif (d->>'status') is distinct from (o->>'status') then
-      headline := private.slack_escape(private.ticket_name(d)) || ' moved to '
+      headline := tag || private.slack_escape(private.ticket_name(d)) || ' moved to '
                || private.slack_escape(private.stage_label(new.board, d->>'status'));
       detail := 'From ' || private.slack_escape(private.stage_label(new.board, o->>'status'))
              || coalesce(', owner ' || private.slack_escape(who), '');
@@ -110,7 +123,7 @@ begin
       n_old := coalesce(jsonb_array_length(o->'comments'), 0);
       n_new := coalesce(jsonb_array_length(d->'comments'), 0);
       if n_new > n_old then
-        headline := 'New note on ' || private.slack_escape(private.ticket_name(d));
+        headline := 'New note on ' || tag || private.slack_escape(private.ticket_name(d));
         detail := private.slack_escape(coalesce(d->'comments'->(n_new - 1)->>'by', 'Someone')) || ': '
                || private.slack_escape(left(d->'comments'->(n_new - 1)->>'text', 300));
       else
@@ -122,7 +135,7 @@ begin
           end if;
         end loop;
         if steps <> '' then
-          headline := private.slack_escape(private.ticket_name(d)) || ': ' || steps;
+          headline := tag || private.slack_escape(private.ticket_name(d)) || ': ' || steps;
           detail := 'Stage: ' || private.slack_escape(private.stage_label(new.board, d->>'status'))
                  || coalesce(', owner ' || private.slack_escape(who), '');
         end if;
@@ -134,7 +147,8 @@ begin
     return coalesce(new, old);
   end if;
 
-  link := '<' || cfg.board_url || '|Open the board>';
+  link := '<' || cfg.board_url || case when tag = '' then '' else '?board=tiktok' end
+       || '|Open the ' || case when tag = '' then '' else 'TikTok ' end || 'board>';
 
   perform net.http_post(
     url := cfg.webhook_url,

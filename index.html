@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Jawda Ads Board</title>
-  <meta name="description" content="Kanban board for Jawda's Meta ad creative pipeline, from brief to published ad.">
+  <meta name="description" content="Kanban board for Jawda's Meta and TikTok ad creative pipelines, from brief to published ad.">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
   <meta name="theme-color" content="#401D24">
@@ -17,6 +17,7 @@
   <div class="app" id="app">
     <header class="topbar">
       <h1 class="wordmark"><img src="assets/jawda-wordmark-cream.png" alt="Jawda" width="471" height="199"></h1>
+      <nav class="platform-tabs" id="platformTabs" aria-label="Ad platform"><a href="./" class="on">Meta</a><a href="./?board=tiktok">TikTok</a></nav>
       <div class="board-title">
         <label class="sr-only" for="boardName">Board name</label>
         <input id="boardName" type="text" value="SILIBI Meta Ads Max Vol. 3" spellcheck="false">
@@ -77,6 +78,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/config.js"></script>
+  <script src="js/platform.js"></script>
   <script>
     // Load the Supabase client only when the team has configured shared storage.
     (function () {

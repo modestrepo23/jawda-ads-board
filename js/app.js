@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const D = window.JawdaData;
+  const P = window.JawdaPlatform;   // the board that is open: Meta or TikTok
   const $ = function (id) { return document.getElementById(id); };
   const esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -70,7 +71,7 @@
     if (filters.creativeType && card.creativeType !== filters.creativeType) return false;
     if (filters.q) {
       const q = filters.q.toLowerCase();
-      const hay = [card.id, D.buildName(card), card.brief, card.description, card.product, card.primaryOne, card.primaryTwo, card.headlineOne, card.headlineTwo, card.learnings, card.notes].join(' ').toLowerCase();
+      const hay = [card.id, D.buildName(card), card.brief, card.description, card.product, card.learnings, card.notes].concat(D.COPY_KEYS.concat(D.EXTRA_KEYS).map(function (k) { return card[k]; })).join(' ').toLowerCase();
       if (hay.indexOf(q) < 0) return false;
     }
     return true;
@@ -97,7 +98,7 @@
     board.innerHTML = '';
     if (!state.cards.length) {
       board.innerHTML = '<div class="empty"><img class="empty-mark" src="assets/jawda-wordmark-crater.png" alt="" width="471" height="199"><h2>An empty board is a clean slate</h2>' +
-        '<p>Import the SILIBI Meta Ads Max Vol. 3 tab as a CSV to bring every ad ID across with its copy and status, or start fresh with a new ticket.</p>' +
+        '<p>Import the ' + esc(P.sheetTab) + ' tab as a CSV to bring every ad ID across with its copy and status, or start fresh with a new ticket.</p>' +
         '<div class="row"><button class="btn primary" id="emptyImport">Import from sheet</button><button class="btn" id="emptyNew">New ticket</button></div></div>';
       $('emptyImport').onclick = openImport; $('emptyNew').onclick = function () { createCard('backlog'); };
       $('boardSummary').textContent = 'No tickets yet' + nextShootText();
@@ -107,7 +108,7 @@
     let shown = 0;
     statusList().forEach(function (s) {
       const cards = state.cards.filter(function (c) { return c.status === s.key; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
-      const hasMetrics = cards.some(function (c) { const m = metricsData()[c.id]; return m && (m.core || m.eu); });
+      const hasMetrics = cards.some(function (c) { return D.hasMetrics(metricsData()[c.id]); });
       const visible = applySort(s.key, cards.filter(matches));
       shown += visible.length;
       const collapsed = !!state.settings.collapsed[s.key];
@@ -131,6 +132,7 @@
     });
     const pub = state.cards.filter(function (c) { return c.status === 'published'; }).length;
     $('boardSummary').textContent = state.cards.length + ' tickets, ' + pub + ' published' + nextShootText() + metaDataText().replace(/&amp;/g, '&');
+    $('boardSummary').title = $('boardSummary').textContent;
     $('filterCount').textContent = shown !== state.cards.length ? shown + ' of ' + state.cards.length + ' shown' : '';
   }
 
@@ -147,7 +149,7 @@
       (c.description ? '<p class="desc">' + esc(c.description) + '</p>' : '') +
       '<div class="chips">' + [c.funnel, c.formatType].filter(Boolean).map(function (v) { return '<span class="chip">' + esc(v) + '</span>'; }).join('') +
       (c.ai ? '<span class="chip ai">' + esc(c.ai) + '</span>' : '') +
-      ((c.canvaLandscape || c.canvaSquare) ? '<span class="chip canva">Canva</span>' : '') + '</div>' +
+      ((c.canvaLandscape || c.canvaSquare) ? '<span class="chip canva">' + esc(P.creativeChip) + '</span>' : '') + '</div>' +
       metricsStrip(c) +
       (c.comments.length ? '<div class="foot"><span class="comments-n">' + c.comments.length + ' note' + (c.comments.length > 1 ? 's' : '') + '</span></div>' : '') +
       '';
@@ -195,8 +197,8 @@
   function duplicateCard(src) {
     const card = D.newCard(D.nextId(state.cards), src.status);
     ['brief', 'angle', 'funnel', 'product', 'creativeType', 'formatType', 'ai', 'description', 'inspirationLink',
-      'landingPage', 'primaryOne', 'primaryTwo', 'headlineOne', 'headlineTwo', 'canvaLandscape', 'canvaSquare',
-      'notes'].forEach(function (k) { card[k] = src[k] || ''; });
+      'landingPage', 'canvaLandscape', 'canvaSquare', 'notes'].concat(D.COPY_KEYS, D.EXTRA_KEYS)
+      .forEach(function (k) { card[k] = src[k] || ''; });
     card.order = (src.order || 0) + 1;
     card.stageDates[card.status] = today();
     card.activity.push({ at: new Date().toISOString(), text: 'Duplicated from #' + src.id });
@@ -280,20 +282,23 @@
       (card[key] && values.indexOf(card[key]) < 0 ? '<option selected>' + esc(card[key]) + '</option>' : '') + '</select></div>';
   }
 
-  // Performance strip on a card: Core and EU rows, only when the export had this ID.
+  // Performance strip on a card: one row per segment (Core and EU on Meta, VSA and Manual
+  // on TikTok), only when the export had this ID.
+  const RATE = P.metrics.rate;      // the fourth figure: FTIR on Meta, CTR on TikTok
   function fmtRoas(v) { return v == null ? '<i>n/a</i>' : v.toFixed(2); }
   function fmtCpa(v) { return v == null ? '<i>n/a</i>' : esc(D.money(v)); }
-  function fmtFtir(v) { return v == null ? '<i>n/a</i>' : Math.round(v * 100) + '%'; }
+  function fmtRate(v) { return v == null ? '<i>n/a</i>' : (v * 100).toFixed(RATE.decimals) + '%'; }
   function metricsData() { return (state.settings.metrics && state.settings.metrics.byId) || {}; }
   function metricsStrip(c) {
-    const m = metricsData()[c.id]; if (!m || (!m.core && !m.eu)) return '';
-    const row = function (label, x) { if (!x) return ''; return '<tr><td>' + label + '</td><td>' + esc(D.money(x.spend)) + '</td><td>' + fmtRoas(x.roas) + '</td><td>' + fmtCpa(x.cpa) + '</td><td>' + fmtFtir(x.ftir) + '</td></tr>'; };
-    return '<div class="perf-mini"><table><tr><th></th><th>Spend</th><th>ROAS</th><th>CPA</th><th>FTIR</th></tr>' + row('Core', m.core) + row('EU', m.eu) + '</table></div>';
+    const m = metricsData()[c.id]; if (!D.hasMetrics(m)) return '';
+    const row = function (label, x) { if (!x) return ''; return '<tr><td>' + esc(label) + '</td><td>' + esc(D.money(x.spend)) + '</td><td>' + fmtRoas(x.roas) + '</td><td>' + fmtCpa(x.cpa) + '</td><td>' + fmtRate(x[RATE.key]) + '</td></tr>'; };
+    return '<div class="perf-mini"><table><tr><th></th><th>Spend</th><th>ROAS</th><th>CPA</th><th>' + esc(RATE.label) + '</th></tr>' +
+      P.metrics.segments.map(function (sg) { return row(sg.label, m[sg.key]); }).join('') + '</table></div>';
   }
 
   // Sorting a column by performance. Remembered per browser, not shared.
-  let sortPref = (function () { try { return JSON.parse(localStorage.getItem('jawda-sort') || 'null'); } catch (e) { return null; } })() || {};
-  const SORT_KEYS = [['spend', 'Spend'], ['roas', 'ROAS'], ['cpa', 'CPA'], ['ftir', 'FTIR']];
+  let sortPref = (function () { try { return JSON.parse(localStorage.getItem(P.sortKey) || 'null'); } catch (e) { return null; } })() || {};
+  const SORT_KEYS = [['spend', 'Spend'], ['roas', 'ROAS'], ['cpa', 'CPA'], [RATE.key, RATE.label]];
   function sortBar(statusKey) {
     const cur = sortPref[statusKey];
     return '<div class="sortbar"><span>Sort</span>' + SORT_KEYS.map(function (k) {
@@ -315,7 +320,7 @@
     if (!key) delete sortPref[statusKey];
     else if (cur && cur.key === key) cur.dir = cur.dir === 'desc' ? 'asc' : 'desc';
     else sortPref[statusKey] = { key: key, dir: key === 'cpa' ? 'asc' : 'desc' };
-    localStorage.setItem('jawda-sort', JSON.stringify(sortPref));
+    localStorage.setItem(P.sortKey, JSON.stringify(sortPref));
     renderBoard();
   }
 
@@ -324,26 +329,31 @@
   function stageIs(card, names) { const l = statusLabel(card.status).trim().toLowerCase(); return names.indexOf(l) >= 0; }
 
   // Everything that goes into Ads Manager, in the order it is entered there, each with Copy.
+  // On TikTok every creative runs twice, once in the manual campaign and once as a
+  // catalogue VSA ad, so the VSA name and the landing URL with TikTok's campaign macro are here too.
+  function vsaName(card) { return D.buildName(card).replace(/^#(\d+)/, '#$1 VSA'); }
+  function adsManagerUrl(card) {
+    const u = D.buildUtm(card);
+    return u && u.indexOf('tt_campaignid=') < 0 ? u + '&tt_campaignid=__CAMPAIGN_ID__' : u;
+  }
+  function readyItems(card) {
+    const head = P.key === 'tiktok'
+      ? [['Ad name', D.buildName(card), 'name'], ['VSA ad name', vsaName(card), 'vsaName'], ['Landing URL with tracking', adsManagerUrl(card), 'adsUrl']]
+      : [['Ad name', D.buildName(card), 'name'], ['UTM link', D.buildUtm(card), 'utm']];
+    return head.concat(D.COPY_FIELDS.map(function (f) { return [f.label, card[f.key], f.key]; }))
+      .concat(P.extraFields.map(function (f) { return [f.label, card[f.key], f.key]; }));
+  }
   function metaReadyHtml(card) {
-    const items = [
-      ['Ad name', D.buildName(card), 'name'],
-      ['UTM link', D.buildUtm(card), 'utm'],
-      ['Primary text one', card.primaryOne, 'primaryOne'],
-      ['Primary text two', card.primaryTwo, 'primaryTwo'],
-      ['Headline one', card.headlineOne, 'headlineOne'],
-      ['Headline two', card.headlineTwo, 'headlineTwo']
-    ];
-    return '<div class="section meta-ready"><h3>Ready for Meta <span>copy each field into Ads Manager</span></h3>' +
-      items.map(function (it) {
+    return '<div class="section meta-ready"><h3>Ready for ' + esc(P.platform) + ' <span>copy each field into Ads Manager</span></h3>' +
+      readyItems(card).map(function (it) {
         const v = (it[1] || '').trim();
-        return '<div class="ready-row"><div class="ready-body"><span class="ready-label">' + it[0] + '</span><div class="ready-value' + (v ? '' : ' ready-empty') + '" data-ready="' + it[2] + '">' + (v ? esc(v) : 'Not filled in yet') + '</div></div>' +
+        return '<div class="ready-row"><div class="ready-body"><span class="ready-label">' + esc(it[0]) + '</span><div class="ready-value' + (v ? '' : ' ready-empty') + '" data-ready="' + it[2] + '">' + (v ? esc(v) : 'Not filled in yet') + '</div></div>' +
           '<button type="button" class="btn small ready-copy" data-ready-copy="' + it[2] + '"' + (v ? '' : ' disabled') + '>Copy</button></div>';
       }).join('') + '</div>';
   }
   function readyValue(card, key) {
-    if (key === 'name') return D.buildName(card);
-    if (key === 'utm') return D.buildUtm(card);
-    return card[key] || '';
+    const hit = readyItems(card).find(function (it) { return it[2] === key; });
+    return (hit && hit[1]) || '';
   }
   function refreshMetaReady(card) {
     const box = $('drawerBody').querySelector('.meta-ready'); if (!box) return;
@@ -384,22 +394,21 @@
       optionField(card, 'formatType', 'Format type', 'formatType') + optionField(card, 'ai', 'AI or non-AI', 'ai') +
       textField(card, 'nameOverride', 'Name override', { span: true, placeholder: 'Leave blank to use the built name above', hint: 'The name follows the sheet formula: #ID: Funnel / Angle / Product / Creative type / Format / AI.' }) +
       textField(card, 'description', 'Description', { area: true, span: true, rows: 2, placeholder: 'What the creative shows, in one or two lines' }) +
-      linkField(card, 'canvaLandscape', 'Canva 1920 x 1080', 'Canva link for the landscape creative') +
-      linkField(card, 'canvaSquare', 'Canva 1080 x 1080', 'Canva link for the square creative') +
+      P.creativeLinks.map(function (l) { return linkField(card, l.key, l.label, l.placeholder); }).join('') +
+      P.extraFields.map(function (f) { return textField(card, f.key, f.label, { area: !!f.area, span: true, rows: 2, placeholder: f.placeholder }); }).join('') +
       '</div></div>' +
 
       '<div class="section"><h3>Links</h3><div class="grid">' +
       linkField(card, 'landingPage', 'Landing page', 'https://jawda.co.uk/...') +
-      '<div class="field span"><label>UTM link for Meta</label><div class="with-btn"><div class="computed" id="utmOut" style="flex:1">' + (utm ? esc(utm) : '<span style="color:var(--muted)">Add a landing page and the link builds itself</span>') + '</div>' +
+      '<div class="field span"><label>' + esc(P.utmLabel) + '</label><div class="with-btn"><div class="computed" id="utmOut" style="flex:1">' + (utm ? esc(utm) : '<span style="color:var(--muted)">Add a landing page and the link builds itself</span>') + '</div>' +
       '<button class="btn small" id="copyUtm" type="button"' + (utm ? '' : ' disabled') + '>Copy</button></div></div>' +
       textField(card, 'utmOverride', 'UTM override', { span: true, placeholder: 'Only if the built link is wrong for this ad' }) +
       '</div></div>' +
 
-      '<div class="section"><h3>Copy <span>counters show the safe length before Meta truncates</span></h3><div class="grid">' +
-      textField(card, 'primaryOne', 'Primary text one', { area: true, span: true, rows: 3, limit: D.LIMITS.primary, limitNote: 'Hook first, credential mid, tagline close' }) +
-      textField(card, 'primaryTwo', 'Primary text two', { area: true, span: true, rows: 3, limit: D.LIMITS.primary }) +
-      textField(card, 'headlineOne', 'Headline one', { limit: D.LIMITS.headline }) +
-      textField(card, 'headlineTwo', 'Headline two', { limit: D.LIMITS.headline }) +
+      '<div class="section"><h3>Copy <span>' + esc(P.copyNote) + '</span></h3><div class="grid">' +
+      D.COPY_FIELDS.map(function (f) {
+        return textField(card, f.key, f.label, f.area ? { area: true, span: true, rows: 3, limit: f.limit, limitNote: f.limitNote } : { limit: f.limit });
+      }).join('') +
       '</div></div>' +
 
       '<div class="section"><h3>Learnings <span>fill in once it has run</span></h3>' +
@@ -609,7 +618,7 @@
   function upcomingShoots() { const t = today(); return shoots().filter(function (x) { return x.date >= t; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }); }
   function metaDataText() {
     const md = state.settings.metrics; if (!md || !md.updatedAt) return '';
-    return '. Meta data ' + (md.from && md.to ? D.formatDate(md.from) + ' to ' + D.formatDate(md.to) : '') + ', updated ' + relTime(md.updatedAt) + (md.updatedBy ? ' by ' + esc(md.updatedBy) : '');
+    return '. ' + P.metrics.label + ' ' + (md.from && md.to ? D.formatDate(md.from) + ' to ' + D.formatDate(md.to) : '') + ', updated ' + relTime(md.updatedAt) + (md.updatedBy ? ' by ' + esc(md.updatedBy) : '');
   }
   function nextShootText() {
     const n = upcomingShoots()[0]; if (!n) return '';
@@ -668,7 +677,7 @@
   /* ---------- modal: import ---------- */
   function openImport() {
     openModal('Import from sheet',
-      '<p class="note">In Google Sheets open the <b>SILIBI Meta Ads Max Vol. 3</b> tab, then File &rarr; Download &rarr; Comma Separated Values. Choose that file or paste its contents below. Tickets are matched by ID: existing ones are updated, new IDs are created, and any status in column A that the board does not know becomes a new stage.</p>' +
+      '<p class="note">In Google Sheets open the <b>' + esc(P.sheetTab) + '</b> tab, then File &rarr; Download &rarr; Comma Separated Values. Choose that file or paste its contents below. Tickets are matched by ID: existing ones are updated, new IDs are created, and any status in column A that the board does not know becomes a new stage.</p>' +
       '<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn" id="pickCsv">Choose CSV file</button><span class="hint" id="pickName" style="align-self:center"></span></div>' +
       '<div class="field"><label for="csvBox">Or paste CSV</label><textarea id="csvBox" placeholder="Approved?,Launch Date,ID,Angle,Funnel,..."></textarea></div>' +
       '<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="importCancel">Cancel</button><button class="btn primary" id="importRun">Import</button></div>');
@@ -697,20 +706,22 @@
         '<div class="stat"><span class="stat-v">' + n + '</span><span class="stat-l">Tickets with figures</span></div>' +
         '<div class="stat"><span class="stat-v">' + esc(relTime(md.updatedAt)) + '</span><span class="stat-l">Last updated' + (md.updatedBy ? ' by ' + esc(md.updatedBy) : '') + '</span></div>' +
         '</div><div style="margin-top:10px"><button class="btn small quiet danger" id="metaClear">Remove this data</button></div></div>'
-      : '<div class="section" style="margin-bottom:14px"><h3>Current data</h3><p class="hint">No Meta data on the board yet.</p></div>';
-    openModal('Meta data',
+      : '<div class="section" style="margin-bottom:14px"><h3>Current data</h3><p class="hint">No ' + esc(P.platform) + ' data on the board yet.</p></div>';
+    openModal(P.metrics.label,
       status +
       '<div class="section"><h3>Upload an export</h3>' +
-      '<p class="note">In Ads Manager set the date range, open the Ads tab, then Reports, Export table data, CSV. Drop the file in as it comes. Ads are matched to tickets by the #ID at the start of the ad name; a name ending "– Copy" counts as EU. Each upload replaces the previous figures with the new period.</p>' +
-      '<div class="grid"><div class="field"><label for="metaBy">Uploaded by</label><select id="metaBy">' + ['', ].concat(state.settings.team).map(function (t) { return '<option value="' + esc(t) + '"' + (t === me ? ' selected' : '') + '>' + (t || 'Not set') + '</option>'; }).join('') + '</select></div></div>' +
+      '<p class="note">' + esc(P.metrics.how) + '</p>' +
+      '<div class="grid"><div class="field"><label for="metaBy">Uploaded by</label><select id="metaBy">' + ['', ].concat(state.settings.team).map(function (t) { return '<option value="' + esc(t) + '"' + (t === me ? ' selected' : '') + '>' + (t || 'Not set') + '</option>'; }).join('') + '</select></div>' +
+      (P.metrics.askWindow ? '<div class="field"><label for="metaFrom">Period from</label><input id="metaFrom" type="date"></div><div class="field"><label for="metaTo">Period to</label><input id="metaTo" type="date"><p class="hint">Only used when the export has no dates in it.</p></div>' : '') +
+      '</div>' +
       '<div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap"><button class="btn" id="pickMetrics">Choose CSV file</button><span class="hint" id="pickMetricsName" style="align-self:center"></span></div>' +
-      '<div class="field"><label for="metricsBox">Or paste CSV</label><textarea id="metricsBox" placeholder="Reporting starts,Reporting ends,Ad name,..."></textarea></div>' +
+      '<div class="field"><label for="metricsBox">Or paste CSV</label><textarea id="metricsBox" placeholder="' + esc(P.metrics.placeholder) + '"></textarea></div>' +
       '<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="metricsCancel">Close</button><button class="btn primary" id="metricsRun">Upload</button></div></div>');
     $('pickMetrics').onclick = function () { $('fileInput').accept = '.csv,text/csv'; $('fileInput').dataset.mode = 'metrics'; $('fileInput').click(); };
     $('metricsCancel').onclick = closeModal;
     $('metricsRun').onclick = function () { runMetricsImport($('metricsBox').value); };
     if ($('metaClear')) $('metaClear').onclick = function () {
-      if (!confirm('Remove the Meta figures from every card? You can upload a new export any time.')) return;
+      if (!confirm('Remove the ' + P.platform + ' figures from every card? You can upload a new export any time.')) return;
       state.settings.metrics = null; saveSettings(); renderBoard(); openMetaData();
     };
   }
@@ -718,10 +729,11 @@
     if (!text.trim()) { toast('Choose or paste the export first'); return; }
     try {
       const by = $('metaBy') ? $('metaBy').value : me;
-      const res = D.importMetrics(text, state, by);
+      const win = $('metaFrom') ? { from: $('metaFrom').value, to: $('metaTo').value } : null;
+      const res = D.importMetrics(text, state, by, win);
       saveSettings(); renderBoard(); if (openId) renderDrawer();
       openMetaData();
-      toast('Meta data added to ' + res.matched + ' ticket' + (res.matched === 1 ? '' : 's') + (res.window ? ' (' + res.window + ')' : '') + (res.unmatched.length ? '; ' + res.unmatched.length + ' ad' + (res.unmatched.length === 1 ? '' : 's') + ' had no matching ticket' : ''));
+      toast(P.metrics.label + ' added to ' + res.matched + ' ticket' + (res.matched === 1 ? '' : 's') + (res.window ? ' (' + res.window + ')' : '') + (res.unmatched.length ? '; ' + res.unmatched.length + ' ad' + (res.unmatched.length === 1 ? '' : 's') + ' had no matching ticket' : ''));
     } catch (e) { alert('Upload failed. ' + e.message); }
   }
 
@@ -774,8 +786,8 @@
         menu.classList.remove('open');
         const act = b.dataset.act;
         if (act === 'import') openImport();
-        if (act === 'export') { download('jawda-meta-ads-' + today() + '.csv', D.exportCsv(state), 'text/csv'); toast('CSV downloaded'); }
-        if (act === 'backup') { download('jawda-board-backup-' + today() + '.json', JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), cards: state.cards, settings: state.settings }, null, 2), 'application/json'); toast('Backup downloaded'); }
+        if (act === 'export') { download(P.exportName + '-' + today() + '.csv', D.exportCsv(state), 'text/csv'); toast('CSV downloaded'); }
+        if (act === 'backup') { download('jawda-' + P.key + '-board-backup-' + today() + '.json', JSON.stringify({ version: 1, board: P.key, exportedAt: new Date().toISOString(), cards: state.cards, settings: state.settings }, null, 2), 'application/json'); toast('Backup downloaded'); }
         if (act === 'restore') { $('fileInput').accept = '.json,application/json'; $('fileInput').dataset.mode = 'json'; $('fileInput').click(); }
       };
     });
@@ -796,6 +808,7 @@
     try {
       const data = JSON.parse(text);
       if (!data || !Array.isArray(data.cards)) throw new Error('Not a board backup.');
+      if (data.board && data.board !== P.key) throw new Error('This backup is from the ' + data.board + ' board. Switch to that tab to restore it.');
       if (!confirm('Restore ' + data.cards.length + ' tickets from this backup? Tickets with the same ID will be replaced.')) return;
       const byId = {}; state.cards.forEach(function (c) { byId[c.id] = c; });
       data.cards.forEach(function (c) { byId[c.id] = normalise(c); });
@@ -829,7 +842,19 @@
     if (!state.settings.matrix.cells) state.settings.matrix.cells = {};
     $('boardName').value = state.settings.boardName || 'Board';
   }
+  // The Meta and TikTok tabs, and every label that names the platform.
+  function applyPlatform() {
+    document.documentElement.dataset.board = P.key;
+    $('platformTabs').innerHTML = P.list.map(function (b) {
+      return '<a href="' + b.href + '"' + (b.key === P.key ? ' class="on" aria-current="page"' : '') + '>' + esc(b.tab) + '</a>';
+    }).join('');
+    $('metaBtn').textContent = P.metrics.label;
+    $('boardName').value = P.boardName;
+    document.title = 'Jawda Ads Board' + (P.key === 'meta' ? '' : ': ' + P.tab);
+    const desc = document.querySelector('meta[name="description"]'); if (desc) desc.content = P.description;
+  }
   function boot() {
+    applyPlatform();
     bindGlobal();
     setSync(true);
     Promise.resolve(store.load()).then(function (data) {

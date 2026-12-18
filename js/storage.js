@@ -6,7 +6,9 @@
 
 window.JawdaStorage = (function () {
   'use strict';
-  const LS_KEY = 'jawda-ads-board-v1';
+  // Each board (Meta, TikTok) keeps its own tickets. See js/platform.js.
+  const P = window.JawdaPlatform || {};
+  const LS_KEY = P.localKey || 'jawda-ads-board-v1';
 
   function LocalStore() {
     this.kind = 'local';
@@ -35,7 +37,7 @@ window.JawdaStorage = (function () {
     this.client = window.supabase.createClient(cfg.url, cfg.anonKey);
     this.table = cfg.table || 'cards';
     this.settingsTable = cfg.settingsTable || 'board_settings';
-    this.boardKey = cfg.boardKey || 'default';
+    this.boardKey = P.boardKey || cfg.boardKey || 'default';
   }
   SupabaseStore.prototype.load = async function () {
     const cards = await this.client.from(this.table).select('id,data').eq('board', this.boardKey);

@@ -51,6 +51,23 @@ a { color: var(--umber); }
 .board-title small { color: var(--cream-soft); font-size: 12px; }
 .topbar .spacer { flex: 1; }
 
+/* Meta and TikTok tabs. Each is its own board; the tab is a plain link. */
+.platform-tabs { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(247, 247, 247, 0.10); border: 1px solid rgba(247, 247, 247, 0.22); flex: none; }
+.platform-tabs a { padding: 5px 16px; border-radius: 999px; color: var(--cream-soft); text-decoration: none; font-weight: 500; font-size: 13px; line-height: 1.3; }
+.platform-tabs a:hover { color: var(--cream-ink); background: rgba(247, 247, 247, 0.10); }
+.platform-tabs a.on { background: var(--desert); color: var(--crater); }
+.platform-tabs a:focus-visible { outline-color: var(--desert); }
+/* With the tabs in the bar, let it wrap onto a second row on narrower screens and keep the
+   summary on one line (the full text is in its tooltip). */
+.topbar { flex-wrap: wrap; gap: 10px 12px; }
+.board-title { flex: 1 1 190px; }
+.board-title input { min-width: 0; width: 100%; }
+.topbar .spacer { display: none; }
+.topbar .search { flex: 1 1 180px; max-width: 260px; min-width: 160px; }
+@media (max-width: 1420px) { .topbar .btn { padding: 7px 10px; } .board-title { flex-basis: 170px; } }
+.board-title small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sync { white-space: nowrap; }
+
 .search {
   display: flex; align-items: center; gap: 8px; background: rgba(247, 247, 247, 0.10);
   border: 1px solid rgba(247, 247, 247, 0.22); border-radius: 999px; padding: 6px 12px; min-width: 250px; color: var(--cream-ink);
@@ -319,7 +336,7 @@ textarea.autogrow { overflow: hidden; resize: none; min-height: 64px; }
 @media (max-width: 720px) {
   .topbar { flex-wrap: wrap; padding: 10px 14px; gap: 8px; }
   .board-title { border-left: 0; padding-left: 0; }
-  .search { min-width: 0; flex: 1 1 100%; order: 10; }
+  .topbar .search { min-width: 0; max-width: none; flex: 1 1 100%; order: 10; }
   .board { padding: 12px; }
   .filters { padding: 8px 14px; }
   .drawer-head, .drawer-body, .drawer-foot { padding-left: 14px; padding-right: 14px; }

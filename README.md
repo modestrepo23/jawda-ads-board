@@ -1,8 +1,9 @@
 # Jawda Ads Board
 
-A Kanban board for Jawda's Meta ad creative pipeline. It replaces the row-per-ad tracking in the
-"SILIBI Meta Ads Max Vol. 3" sheet with one ticket per ad ID, moved through stages from idea to
-published, with the copy, links and hand-offs living on the ticket.
+A Kanban board for Jawda's ad creative pipeline, with a tab each for Meta and TikTok. It replaces
+the row-per-ad tracking in the "SILIBI Meta Ads Max Vol. 3" and "TikTok Ads Max Vol. 3" sheets with
+one ticket per ad ID, moved through stages from idea to published, with the copy, links and
+hand-offs living on the ticket.
 
 No build step, no framework. Open `index.html` and it works.
 
@@ -39,6 +40,31 @@ No build step, no framework. Open `index.html` and it works.
   link. Dots mark the formats the research suggested. Ticks are shared with the team. The angle,
   persona and format definitions live in `js/matrix.js`; edit that file to add or reword them.
 
+## Meta and TikTok
+
+The tabs in the top bar switch boards. The plain address is the Meta board; `?board=tiktok` is the
+TikTok board, so `...?board=tiktok#1034` links straight to TikTok ticket #1034. Each board has its
+own tickets, settings, matrix ticks, shoots and performance data, so the same ID can exist on both
+without clashing. Everything that differs between the two is in `js/platform.js`.
+
+What changes on the TikTok tab:
+
+- Tickets mirror the `TikTok Ads Max Vol. 3` tab. IDs carry on from the highest on the board (the
+  sheet ran #1001 to #1046).
+- Copy is five ad texts (Text one to five) with a 100 character counter, TikTok's standard ad text
+  limit. There are no headlines.
+- The tracking link follows the TikTok tab's pattern:
+  `utm_source=tiktok&utm_medium=<creative type>&utm_campaign=<product>&utm_content=<format>&utm_term=<ad ID>`.
+  Older tickets keep the link they were published with as a UTM override.
+- The creative links are labelled for the 9:16 file (Drive or Canva), and there is a field for the
+  catalogue products to tag on the VSA version of the ad.
+- Once a ticket is Approved, Ready for TikTok lists the ad name, the VSA ad name (`#ID VSA: ...`),
+  the landing URL with `&tt_campaignid=__CAMPAIGN_ID__` added, and each ad text, all with Copy.
+- TikTok data (top bar) reads a TikTok Ads Manager export. Cards show Spend, ROAS, CPA and CTR,
+  split into VSA (ads in the Catalogue VSA campaign) and Manual (everything else). The columns it
+  needs are Ad name, Campaign name, Cost, Impressions, Clicks, and the website purchase count and
+  ROAS. If the export has no dates in it, type the period into the panel.
+
 ## Pipeline
 
 The board columns map to the sheet's column A and add the hand-off stages between them:
@@ -69,6 +95,7 @@ Either open `index.html` directly in a browser, or publish the repository with G
 
 In Google Sheets, open the `SILIBI Meta Ads Max Vol. 3` tab, then File, Download,
 Comma Separated Values. On the board use Data, Import from sheet, choose the file, Import.
+For TikTok, switch to the TikTok tab first and do the same with the `TikTok Ads Max Vol. 3` tab.
 
 Tickets are matched by ID. Re-importing later updates existing tickets rather than duplicating them.
 
@@ -82,6 +109,9 @@ whole team to work on the same board live:
 3. In the Supabase project go to Project settings, API. Copy the Project URL and the `anon public` key.
 4. Paste both into `js/config.js`.
 5. Commit and push. Everyone opening the board now sees the same tickets, and changes appear as they happen.
+
+Both boards use the same Supabase tables. The Meta board is stored under the `boardKey` in
+`js/config.js`, the TikTok board under `tiktok-vol3` (set in `js/platform.js`). Nothing extra to run.
 
 Before switching, download a backup (Data, Download backup) and restore it after so nothing is lost.
 
@@ -102,7 +132,9 @@ stage, gets a note, has a hand-off step ticked, or is deleted. Copy edits stay q
 
 Do the sheet import before running this, or the import will announce every ticket. (Tickets that
 arrive via import are skipped, but only if the script is already in place when they are created.)
-To change the channel, edit the URL and run the file again. To switch notifications off, run
+TikTok tickets are announced with "TikTok" in front and link to the TikTok tab. If notifications
+were set up before the TikTok tab existed, run the file once more as it is to pick that up; the
+saved webhook is kept. To change the channel, edit the URL and run the file again. To switch notifications off, run
 `drop trigger cards_notify_slack on public.cards;`.
 
 ## Working with the board
@@ -123,6 +155,7 @@ index.html          app shell
 assets/             official wordmark (cream, Crater Brown, Burnt Umber) and favicons
 css/styles.css      styles (Jawda palette, Playfair Display and Jost)
 js/config.js        storage configuration
+js/platform.js      the Meta and TikTok boards: fields, UTM pattern, how exports are read
 js/data.js          data model, sheet formulas, CSV import and export
 js/storage.js       localStorage and Supabase adapters
 js/app.js           board, ticket drawer, settings

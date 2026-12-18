@@ -3,6 +3,8 @@
 
 window.JawdaData = (function () {
   'use strict';
+  // The board that is open (Meta or TikTok). See js/platform.js.
+  const P = window.JawdaPlatform;
 
   // Default pipeline. Sheet column A values (Published, In progress, Awaiting creative,
   // Rejected) are kept; the others are the hand-off stages between team members.
@@ -19,24 +21,12 @@ window.JawdaData = (function () {
   ];
 
   // The first ID a fresh board hands out. Later IDs are the highest on the board plus one.
-  const FIRST_ID = 1142;
+  const FIRST_ID = P.firstId;
 
   // Option sets seeded from the Vol. 3 tab. All are editable in Settings and
   // every select also accepts a typed value.
-  const DEFAULT_OPTIONS = {
-    angle: ['SILIBI', 'Autumn Season', 'Summer Season', 'Natural Fibres', 'Sale', 'Try Jawda',
-      'In-House Factory', 'Affordability', 'Nursing-Friendly', 'Pregnancy', 'Homepage', 'DPA'],
-    funnel: ['Upper', 'Mid', 'Lower'],
-    product: ['Autumn Collection', 'Summer Collection', 'Homepage', 'Natural Fibres', 'Classic Sale',
-      'Lantern Sleeve Top', 'Mock Neck Jumper Abaya', 'Collar Top', 'Covered Button Jacket',
-      'Side Button Dress', 'Tassel Abaya', 'Ruched Slit Dress', 'Notch Collar Top',
-      'Linen Cotton Wrap Top', 'Layered Two-Piece', 'Button Sleeve Abaya', 'Shirt Collar Abaya',
-      'Lace Abaya', 'Lace Top and Skirt', 'Wave Open Abaya', 'Wrap Skirt', 'Linen Cotton Skirt',
-      'Striped Kimono', 'Kaftan', 'Pleated Tie Dress', 'Print Abaya', 'Print Top', 'Prints', 'NA'],
-    creativeType: ['Studio', 'Lifestyle', 'Influencer / UGC', 'Brand Story', 'Detail / Fabric', 'Mix'],
-    formatType: ['Video', 'Static', 'Flexible', 'GIF', 'Carousel'],
-    ai: ['Non-AI', 'AI']
-  };
+  const DEFAULT_OPTIONS = P.options;
+
 
   const DEFAULT_TEAM = ['Anisah', 'Alamin'];
 
@@ -49,9 +39,10 @@ window.JawdaData = (function () {
     { key: 'approved', label: 'Approved' }
   ];
 
-  // Meta character guidance. Primary text truncates at roughly 125 characters
-  // on mobile; headlines are safest under 40.
-  const LIMITS = { primary: 125, headline: 40 };
+  // Copy fields for this platform, with their character guidance (js/platform.js).
+  const COPY_FIELDS = P.copyFields;
+  const COPY_KEYS = COPY_FIELDS.map(function (f) { return f.key; });
+  const EXTRA_KEYS = P.extraFields.map(function (f) { return f.key; });
 
   // Field definitions. `sheet` is the exact header used in the Vol. 3 tab so
   // import and export round-trip cleanly.
@@ -70,33 +61,29 @@ window.JawdaData = (function () {
     { key: 'inspirationLink', sheet: 'Inspiration Link', type: 'url' },
     { key: 'description', sheet: 'Description', type: 'text' },
     { key: 'landingPage', sheet: 'Landing Page Link', type: 'url' },
-    { key: 'utm', sheet: 'UTM Link for Meta', type: 'computed' },
-    { key: 'primaryOne', sheet: 'Primary One', type: 'copy' },
-    { key: 'primaryTwo', sheet: 'Primary Two', type: 'copy' },
-    { key: 'headlineOne', sheet: 'Headline One', type: 'copy' },
-    { key: 'headlineTwo', sheet: 'Headline Two', type: 'copy' },
+    { key: 'utm', sheet: P.utmSheet, aliases: P.utmAliases, type: 'computed' }
+  ].concat(COPY_FIELDS.map(function (f) { return { key: f.key, sheet: f.sheet, aliases: f.aliases, type: 'copy' }; })).concat([
     { key: 'canvaLandscape', sheet: 'Creative Canva 1920  1080', type: 'url' },
     { key: 'canvaSquare', sheet: 'Creative Canva 1080  1080', type: 'url' },
     { key: 'learnings', sheet: 'Learnings', type: 'text' },
     { key: 'briefPreparedDate', sheet: 'Brief Prepared Date', type: 'date' },
     { key: 'creativeReadyDate', sheet: 'Creative Ready Date', type: 'date' }
-  ];
+  ]);
 
   // Extra columns the board adds on export (after the sheet's own columns).
   const EXTRA_EXPORT = [
     { key: 'owner', sheet: 'Owner' },
     { key: 'dueDate', sheet: 'Due Date' },
     { key: 'notes', sheet: 'Board Notes' }
-  ];
+  ].concat(P.extraFields.map(function (f) { return { key: f.key, sheet: f.sheet }; }));
 
   function newCard(id, status) {
     const now = new Date().toISOString();
-    return {
+    const card = {
       id: String(id),
       status: status || 'backlog',
       launchDate: '', angle: '', funnel: '', product: '', creativeType: '', formatType: '', ai: '',
       brief: '', nameOverride: '', inspirationLink: '', description: '', landingPage: '', utmOverride: '',
-      primaryOne: '', primaryTwo: '', headlineOne: '', headlineTwo: '',
       canvaLandscape: '', canvaSquare: '', learnings: '',
       briefPreparedDate: '', creativeReadyDate: '',
       owner: '', dueDate: '', notes: '', stageDates: {},
@@ -104,6 +91,8 @@ window.JawdaData = (function () {
       comments: [], activity: [{ at: now, text: 'Ticket created' }],
       order: Date.now(), createdAt: now, updatedAt: now
     };
+    COPY_KEYS.concat(EXTRA_KEYS).forEach(function (k) { card[k] = ''; });
+    return card;
   }
 
   // Sheet formula: "#1141: Mid / SILIBI / Lantern Sleeve Top / Lifestyle / Video / Non-AI"
@@ -119,11 +108,21 @@ window.JawdaData = (function () {
       .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   }
 
-  // Sheet formula for the Triple Whale link.
+  // TikTok tab pattern: source is always tiktok, then creative type, product, format and the
+  // ad number, each as a plain slug ("Influencer / UGC" becomes influencer_ugc).
+  function buildTikTokUtm(card, landing) {
+    const join = landing.indexOf('?') >= 0 ? '&' : '?';
+    return landing + join + 'utm_source=tiktok&utm_medium=' + slug(card.creativeType) +
+      '&utm_campaign=' + slug(card.product) + '&utm_content=' + slug(card.formatType) +
+      '&utm_term=' + slug(card.id);
+  }
+
+  // Sheet formula for the tracking link (the Triple Whale pattern on Meta).
   function buildUtm(card) {
     if (card.utmOverride && card.utmOverride.trim()) return card.utmOverride.trim();
     const landing = (card.landingPage || '').trim();
     if (!landing) return '';
+    if (P.utm === 'tiktok') return buildTikTokUtm(card, landing);
     const content = [card.id, card.funnel, card.angle, card.product, card.creativeType, card.formatType]
       .map(slug).filter(Boolean).join('_');
     const join = landing.indexOf('?') >= 0 ? '&' : '?';
@@ -216,8 +215,8 @@ window.JawdaData = (function () {
     const header = rows[hi].map(function (h) { return h.trim().replace(/\s+/g, ' '); });
     const col = {};
     FIELDS.concat(EXTRA_EXPORT).forEach(function (f) {
-      const sheet = f.sheet.replace(/\s+/g, ' ');
-      const idx = header.findIndex(function (h) { return h.toLowerCase() === sheet.toLowerCase(); });
+      const names = [f.sheet].concat(f.aliases || []).map(function (n) { return n.replace(/\s+/g, ' ').toLowerCase(); });
+      const idx = header.findIndex(function (h) { return names.indexOf(h.toLowerCase()) >= 0; });
       if (idx >= 0) col[f.key] = idx;
     });
     if (col.id === undefined) throw new Error('No ID column found.');
@@ -247,8 +246,8 @@ window.JawdaData = (function () {
       const card = existing || newCard(rawId, key);
       card.status = key;
       ['brief', 'angle', 'funnel', 'product', 'creativeType', 'formatType', 'ai', 'inspirationLink', 'description',
-        'landingPage', 'primaryOne', 'primaryTwo', 'headlineOne', 'headlineTwo', 'canvaLandscape',
-        'canvaSquare', 'learnings', 'owner', 'notes'].forEach(function (k) {
+        'landingPage'].concat(COPY_KEYS, ['canvaLandscape',
+        'canvaSquare', 'learnings', 'owner', 'notes'], EXTRA_KEYS).forEach(function (k) {
           const v = get(k); if (v) card[k] = v;
         });
       ['launchDate', 'briefPreparedDate', 'creativeReadyDate', 'dueDate'].forEach(function (k) {
@@ -260,7 +259,7 @@ window.JawdaData = (function () {
       if (card.launchDate && !card.stageDates['published']) card.stageDates['published'] = card.launchDate;
       // Keep a name or UTM from the sheet only if it differs from what the formula would build.
       const sheetName = get('name'); if (sheetName && sheetName !== buildName(Object.assign({}, card, { nameOverride: '' }))) card.nameOverride = sheetName;
-      const sheetUtm = get('utm'); if (sheetUtm && sheetUtm !== buildUtm(Object.assign({}, card, { utmOverride: '' }))) card.utmOverride = sheetUtm;
+      const sheetUtm = get('utm'); if (/^https?:\/\//i.test(sheetUtm) && sheetUtm !== buildUtm(Object.assign({}, card, { utmOverride: '' }))) card.utmOverride = sheetUtm;
       if (key === 'published') { card.checklist.brief = card.checklist.creative = card.checklist.copy = card.checklist.links = card.checklist.approved = true; }
       card.updatedAt = now;
       if (existing) result.updated++; else { card.activity.push({ at: now, text: 'Imported from sheet' }); state.cards.push(card); byId[rawId] = card; result.created++; }
@@ -300,36 +299,28 @@ window.JawdaData = (function () {
     return lines.join('\n');
   }
 
-  // Ad performance from a Meta ad-level export. One record per ticket ID, split into
-  // Core and EU: an ad name ending "– Copy" (or "– Copy 2", "– Copy 3") is the EU version.
-  // Several rows for one ID and campaign are combined: spend and purchases summed,
-  // ROAS and CPA recomputed from the totals, FTIR weighted by impressions.
-  const METRIC_COLUMNS = {
-    name: [/^ad name$/i],
-    spend: [/^amount spent/i],
-    roas: [/^purchase roas/i],
-    cpa: [/^cost per purchase/i],
-    ftir: [/^ftir$/i],
-    revenue: [/^purchases conversion value/i],
-    purchases: [/^purchases$/i],
-    impressions: [/^impressions$/i],
-    from: [/^reporting starts$/i],
-    to: [/^reporting ends$/i],
-    adId: [/^ad id$/i]
-  };
-  const EU_MARKER = /\s*(?:–|—|-|â€“|â€”)\s*Copy(?:\s*\d+)?\s*$/i;
+  // Ad performance from an Ads Manager ad-level export. One record per ticket ID, split into
+  // the platform's segments (Core and EU on Meta, VSA and Manual on TikTok; see js/platform.js).
+  // Several rows for one ID and segment are combined: spend and purchases summed, ROAS and CPA
+  // recomputed from the totals, and the rate (FTIR or CTR) weighted by impressions.
+  const M = P.metrics;
+  const SEGMENTS = M.segments.map(function (s) { return s.key; });
+  const RATE = M.rate.key;
   function num(v) { v = String(v == null ? '' : v).replace(/[£$,\s%]/g, ''); if (v === '' || v === '-') return null; const n = parseFloat(v); return isNaN(n) ? null : n; }
-  function importMetrics(text, state, by) {
+  function importMetrics(text, state, by, win) {
     const rows = parseCsv(text);
     const hi = rows.findIndex(function (r) { return r.some(function (c) { return /^ad name$/i.test(c.trim()); }); });
-    if (hi < 0) throw new Error('Could not find an "Ad name" column. Export the Ads table from Ads Manager as CSV.');
+    if (hi < 0) throw new Error(M.noName);
     const header = rows[hi].map(function (h) { return h.trim(); });
     const col = {};
-    Object.keys(METRIC_COLUMNS).forEach(function (k) {
-      const i = header.findIndex(function (h) { return METRIC_COLUMNS[k].some(function (re) { return re.test(h); }); });
-      if (i >= 0) col[k] = i;
+    Object.keys(M.columns).forEach(function (k) {
+      // Patterns are tried in order, so the most specific header wins.
+      for (let p = 0; p < M.columns[k].length && col[k] === undefined; p++) {
+        const i = header.findIndex(function (h) { return M.columns[k][p].test(h); });
+        if (i >= 0) col[k] = i;
+      }
     });
-    if (col.spend === undefined) throw new Error('No "Amount spent" column found.');
+    if (col.spend === undefined) throw new Error(M.noSpend);
     const ids = {}; state.cards.forEach(function (c) { ids[c.id] = true; });
     const acc = {}; const res = { matched: 0, unmatched: [], window: '' };
     let from = '', to = '';
@@ -337,53 +328,67 @@ window.JawdaData = (function () {
       const row = rows[r]; const name = (row[col.name] || '').trim(); if (!name) continue;
       const m = name.match(/^#?\s*(\d{3,5})\b/);
       if (!m || !ids[m[1]]) { res.unmatched.push(name); continue; }
-      const id = m[1]; const camp = EU_MARKER.test(name) ? 'eu' : 'core';
+      const id = m[1];
+      const seg = M.segmentOf(name, col.campaign === undefined ? '' : (row[col.campaign] || ''));
       const get = function (k) { return col[k] === undefined ? null : num(row[col[k]]); };
-      const a = acc[id] || (acc[id] = { core: null, eu: null });
-      const c = a[camp] || (a[camp] = { spend: 0, revenue: 0, purchases: 0, impressions: 0, ftirW: 0, ftirN: 0, adId: '' });
+      const a = acc[id] || (acc[id] = {});
+      const c = a[seg] || (a[seg] = { spend: 0, revenue: 0, purchases: 0, impressions: 0, clicks: 0, hasClicks: false, rateW: 0, rateN: 0, adId: '' });
       const spend = get('spend') || 0, imp = get('impressions') || 0;
       c.spend += spend; c.purchases += get('purchases') || 0; c.impressions += imp;
+      const clicks = get('clicks'); if (clicks != null) { c.clicks += clicks; c.hasClicks = true; }
       const rev = get('revenue'); const roas = get('roas');
       c.revenue += rev != null ? rev : (roas != null ? roas * spend : 0);
-      const ftir = get('ftir'); if (ftir != null) { const w = imp || spend || 1; c.ftirW += ftir * w; c.ftirN += w; }
+      let rate = get('rate');
+      if (rate != null) { if (M.rate.percentColumn) rate = rate / 100; const w = imp || spend || 1; c.rateW += rate * w; c.rateN += w; }
       if (col.adId !== undefined && row[col.adId] && !c.adId) c.adId = String(row[col.adId]).trim();
-      const f = col.from !== undefined ? parseDate(row[col.from]) : ''; const t = col.to !== undefined ? parseDate(row[col.to]) : '';
+      let f = col.from !== undefined ? parseDate(row[col.from]) : ''; let t = col.to !== undefined ? parseDate(row[col.to]) : '';
+      if (col.day !== undefined) { const d = parseDate(row[col.day]); if (d) { f = f || d; t = t || d; } }
       if (f && (!from || f < from)) from = f; if (t && (!to || t > to)) to = t;
     }
+    // An export with no dates in it takes the window typed in the upload panel.
+    if (!from && win && win.from) from = win.from;
+    if (!to && win && win.to) to = win.to;
     const finish = function (c) {
       if (!c) return null;
-      return {
+      const out = {
         spend: c.spend,
         roas: c.spend > 0 && c.revenue > 0 ? c.revenue / c.spend : null,
-        cpa: c.purchases > 0 ? c.spend / c.purchases : null,
-        ftir: c.ftirN ? c.ftirW / c.ftirN : null,
-        purchases: c.purchases, impressions: c.impressions, adId: c.adId
+        cpa: c.purchases > 0 ? c.spend / c.purchases : null
       };
+      out[RATE] = M.rate.fromClicks && c.hasClicks && c.impressions > 0 ? c.clicks / c.impressions : (c.rateN ? c.rateW / c.rateN : null);
+      out.purchases = c.purchases; out.impressions = c.impressions; out.adId = c.adId;
+      return out;
     };
     const byId = {};
-    Object.keys(acc).forEach(function (id) { byId[id] = { core: finish(acc[id].core), eu: finish(acc[id].eu) }; res.matched++; });
+    Object.keys(acc).forEach(function (id) {
+      const rec = {}; SEGMENTS.forEach(function (k) { rec[k] = finish(acc[id][k]); });
+      byId[id] = rec; res.matched++;
+    });
     // The export describes one reporting window, so it replaces whatever was there before.
     state.settings.metrics = { byId: byId, from: from, to: to, updatedAt: new Date().toISOString(), updatedBy: by || '', ads: rows.length - hi - 1 };
     res.window = from && to ? formatDate(from) + ' to ' + formatDate(to) : '';
     res.from = from; res.to = to;
     return res;
   }
-  // Combined figure across Core and EU, used for sorting.
+  function hasMetrics(m) { return !!m && SEGMENTS.some(function (k) { return !!m[k]; }); }
+  // Combined figure across the segments, used for sorting.
   function combined(m) {
     if (!m) return null;
-    const parts = [m.core, m.eu].filter(Boolean); if (!parts.length) return null;
+    const parts = SEGMENTS.map(function (k) { return m[k]; }).filter(Boolean); if (!parts.length) return null;
     const spend = parts.reduce(function (t, x) { return t + (x.spend || 0); }, 0);
     const purchases = parts.reduce(function (t, x) { return t + (x.purchases || 0); }, 0);
     const revenue = parts.reduce(function (t, x) { return t + ((x.roas || 0) * (x.spend || 0)); }, 0);
-    const impW = parts.reduce(function (t, x) { return t + (x.ftir != null ? (x.impressions || x.spend || 1) : 0); }, 0);
-    const ftir = impW ? parts.reduce(function (t, x) { return t + (x.ftir != null ? x.ftir * (x.impressions || x.spend || 1) : 0); }, 0) / impW : null;
-    return { spend: spend, roas: spend > 0 && revenue > 0 ? revenue / spend : null, cpa: purchases > 0 ? spend / purchases : null, ftir: ftir };
+    const impW = parts.reduce(function (t, x) { return t + (x[RATE] != null ? (x.impressions || x.spend || 1) : 0); }, 0);
+    const rate = impW ? parts.reduce(function (t, x) { return t + (x[RATE] != null ? x[RATE] * (x.impressions || x.spend || 1) : 0); }, 0) / impW : null;
+    const out = { spend: spend, roas: spend > 0 && revenue > 0 ? revenue / spend : null, cpa: purchases > 0 ? spend / purchases : null };
+    out[RATE] = rate;
+    return out;
   }
   function money(n) { return n == null ? '' : '£' + (n >= 1000 ? Math.round(n).toLocaleString('en-GB') : n >= 100 ? Math.round(n) : n.toFixed(2)); }
 
   function defaultSettings() {
     return {
-      boardName: 'SILIBI Meta Ads Max Vol. 3',
+      boardName: P.boardName,
       statuses: JSON.parse(JSON.stringify(DEFAULT_STATUSES)),
       options: JSON.parse(JSON.stringify(DEFAULT_OPTIONS)),
       team: DEFAULT_TEAM.slice(),
@@ -395,10 +400,10 @@ window.JawdaData = (function () {
 
   return {
     DEFAULT_STATUSES: DEFAULT_STATUSES, DEFAULT_OPTIONS: DEFAULT_OPTIONS, DEFAULT_TEAM: DEFAULT_TEAM,
-    CHECKLIST: CHECKLIST, LIMITS: LIMITS, FIELDS: FIELDS, FIRST_ID: FIRST_ID, sheetDate: sheetDate,
+    CHECKLIST: CHECKLIST, COPY_FIELDS: COPY_FIELDS, COPY_KEYS: COPY_KEYS, EXTRA_KEYS: EXTRA_KEYS, FIELDS: FIELDS, FIRST_ID: FIRST_ID, sheetDate: sheetDate,
     newCard: newCard, buildName: buildName, buildUtm: buildUtm, slug: slug, nextId: nextId,
     parseDate: parseDate, formatDate: formatDate, parseCsv: parseCsv, importCsv: importCsv,
     exportCsv: exportCsv, defaultSettings: defaultSettings,
-    importMetrics: importMetrics, combined: combined, money: money
+    importMetrics: importMetrics, combined: combined, hasMetrics: hasMetrics, money: money
   };
 })();
