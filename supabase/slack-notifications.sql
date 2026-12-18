@@ -17,8 +17,9 @@
 --      in place keeps the webhook already saved, so it is safe to re-run as it is
 --      to pick up changes to the messages.
 --
--- Tickets on the TikTok board are announced with "TikTok" in front and link to the
--- TikTok tab, so they are not mistaken for the Meta ticket with the same number.
+-- Every message starts with the board it came from, [Meta] or [TikTok], and links to
+-- that board's tab, so a TikTok ticket is not mistaken for the Meta ticket with the
+-- same number.
 
 create extension if not exists pg_net;
 
@@ -82,11 +83,12 @@ declare
   steps text := '';
   step_labels jsonb := '{"brief":"Brief written","creative":"Creative delivered","copy":"Copy written","links":"Links and Canva checked","approved":"Approved"}'::jsonb;
   link text;
+  published boolean := false;
   board_key text;
-  tag text := '';
+  tag text := 'Meta';
 begin
   board_key := case when tg_op = 'DELETE' then old.board else new.board end;
-  if board_key like 'tiktok%' then tag := 'TikTok '; end if;
+  if board_key like 'tiktok%' then tag := 'TikTok'; end if;
 
   select * into cfg from private.slack_config where id = 1;
   if cfg.webhook_url is null or cfg.webhook_url like 'PASTE_%' then
@@ -95,8 +97,7 @@ begin
 
   if tg_op = 'DELETE' then
     d := old.data;
-    headline := tag || 'ticket deleted: ' || private.slack_escape(private.ticket_name(d));
-    if tag = '' then headline := 'Ticket deleted: ' || private.slack_escape(private.ticket_name(d)); end if;
+    headline := 'Ticket deleted: ' || private.slack_escape(private.ticket_name(d));
   else
     d := new.data;
     o := case when tg_op = 'UPDATE' then old.data else null end;
@@ -108,22 +109,22 @@ begin
                  where a->>'text' = 'Imported from sheet') then
         return new;
       end if;
-      headline := case when tag = '' then 'New ticket: ' else tag || 'ticket: ' end || private.slack_escape(private.ticket_name(d));
+      headline := 'New ticket: ' || private.slack_escape(private.ticket_name(d));
       detail := 'Stage: ' || private.slack_escape(private.stage_label(new.board, d->>'status'))
              || coalesce(', owner ' || private.slack_escape(who), ', unassigned');
 
     elsif (d->>'status') is distinct from (o->>'status') then
-      headline := tag || private.slack_escape(private.ticket_name(d)) || ' moved to '
+      headline := private.slack_escape(private.ticket_name(d)) || ' moved to '
                || private.slack_escape(private.stage_label(new.board, d->>'status'));
       detail := 'From ' || private.slack_escape(private.stage_label(new.board, o->>'status'))
              || coalesce(', owner ' || private.slack_escape(who), '');
-      if d->>'status' = 'published' then headline := ':white_check_mark: ' || headline; end if;
+      if d->>'status' = 'published' then published := true; end if;
 
     else
       n_old := coalesce(jsonb_array_length(o->'comments'), 0);
       n_new := coalesce(jsonb_array_length(d->'comments'), 0);
       if n_new > n_old then
-        headline := 'New note on ' || tag || private.slack_escape(private.ticket_name(d));
+        headline := 'New note on ' || private.slack_escape(private.ticket_name(d));
         detail := private.slack_escape(coalesce(d->'comments'->(n_new - 1)->>'by', 'Someone')) || ': '
                || private.slack_escape(left(d->'comments'->(n_new - 1)->>'text', 300));
       else
@@ -135,7 +136,7 @@ begin
           end if;
         end loop;
         if steps <> '' then
-          headline := tag || private.slack_escape(private.ticket_name(d)) || ': ' || steps;
+          headline := private.slack_escape(private.ticket_name(d)) || ': ' || steps;
           detail := 'Stage: ' || private.slack_escape(private.stage_label(new.board, d->>'status'))
                  || coalesce(', owner ' || private.slack_escape(who), '');
         end if;
@@ -147,8 +148,10 @@ begin
     return coalesce(new, old);
   end if;
 
-  link := '<' || cfg.board_url || case when tag = '' then '' else '?board=tiktok' end
-       || '|Open the ' || case when tag = '' then '' else 'TikTok ' end || 'board>';
+  -- Board first, so the channel can be read at a glance.
+  headline := case when published then ':white_check_mark: ' else '' end || '[' || tag || '] ' || headline;
+  link := '<' || cfg.board_url || case when tag = 'TikTok' then '?board=tiktok' else '' end
+       || '|Open the ' || tag || ' board>';
 
   perform net.http_post(
     url := cfg.webhook_url,

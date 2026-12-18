@@ -132,7 +132,7 @@ stage, gets a note, has a hand-off step ticked, or is deleted. Copy edits stay q
 
 Do the sheet import before running this, or the import will announce every ticket. (Tickets that
 arrive via import are skipped, but only if the script is already in place when they are created.)
-TikTok tickets are announced with "TikTok" in front and link to the TikTok tab. If notifications
+Every message starts with its board, [Meta] or [TikTok], and links to that board's tab. If notifications
 were set up before the TikTok tab existed, run the file once more as it is to pick that up; the
 saved webhook is kept. To change the channel, edit the URL and run the file again. To switch notifications off, run
 `drop trigger cards_notify_slack on public.cards;`.
